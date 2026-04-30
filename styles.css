@@ -1,0 +1,120 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f8ff;
+    color: #333;
+    margin: 0;
+    padding: 0;
+}
+
+header {
+    background-color: #007acc;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+nav ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+nav ul li {
+    display: inline;
+    margin: 0 15px;
+}
+
+nav ul li a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+main {
+    padding: 20px;
+}
+
+section {
+    margin-bottom: 40px;
+}
+
+h2 {
+    color: #007acc;
+    margin-bottom: 16px;
+}
+
+.valve-list {
+    list-style: none;
+    padding: 0;
+}
+
+.valve-list li {
+    display: flex;
+    align-items: center;
+    margin: 14px 0;
+    font-size: 1.1em;
+    border-radius: 8px;
+    transition: background 0.3s, color 0.3s;
+    cursor: pointer;
+    padding: 8px 12px;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,122,204,0.07);
+    border-left: 10px solid #007acc;
+    position: relative;
+}
+
+.valve-list li .square {
+    width: 24px;
+    height: 24px;
+    background: #007acc;
+    border-radius: 4px;
+    display: inline-block;
+    margin-right: 12px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 4px rgba(0,122,204,0.12);
+}
+
+.valve-list li:hover {
+    background: #e6f2ff;
+    color: #007acc;
+    border-left: 10px solid #005c99;
+}
+
+footer {
+    text-align: center;
+    padding: 10px;
+    background-color: #007acc;
+    color: white;
+    position: relative;
+    bottom: 0;
+    width: 100%;
+}
+
+.tooltip {
+    display: none;
+    position: absolute;
+    background: #007acc;
+    color: white;
+    padding: 7px 12px;
+    border-radius: 4px;
+    font-size: 0.95em;
+    pointer-events: none;
+    z-index: 99;
+}
+
+@media (max-width: 700px) {
+    main, header, footer {
+        padding: 8px;
+    }
+    nav ul li {
+        margin: 0 8px;
+    }
+    .valve-list li {
+        font-size: 0.95em;
+        padding: 7px 8px;
+    }
+    .valve-list li .square {
+        width: 18px;
+        height: 18px;
+        margin-right: 8px;
+    }
+}
