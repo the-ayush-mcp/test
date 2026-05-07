@@ -1,50 +1,253 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Valve Types</title>
-    <link rel="stylesheet" href="styles.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valve Catalog - Technical Specifications</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .hero-mini {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: white;
+            padding: 4rem 1rem;
+            text-align: center;
+        }
+
+        .valve-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        @media (max-width: 640px) {
+            .valve-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .valve-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        .valve-card:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .valve-card.active {
+            border-color: #3b82f6;
+            background: #eff6ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 0.25rem 0.6rem;
+            border-radius: 9999px;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-pneumatic { background: #dcfce7; color: #166534; }
+        .badge-hydraulic { background: #fee2e2; color: #991b1b; }
+        
+        .type-badge {
+            display: inline-block;
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+            color: #64748b;
+            background: #f1f5f9;
+            padding: 0.1rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        #detailPanel {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 1.5rem;
+            margin-top: 2rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.18s ease;
+            opacity: 0;
+        }
+
+        #detailPanel.open {
+            max-height: 1000px;
+            opacity: 1;
+            padding: 2.5rem;
+            margin-bottom: 3rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
 </head>
 <body>
-    <header>
-        <h1>Valve Types Overview</h1>
-        <nav>
-            <ul>
-                <li><a href="#pneumatic-valves">Pneumatic Valves</a></li>
-                <li><a href="#hydraulic-valves">Hydraulic Valves</a></li>
-            </ul>
-        </nav>
+    <header class="hero-mini">
+        <div class="max-w-4xl mx-auto">
+            <a href="index.html" class="text-blue-400 hover:text-white transition text-sm mb-4 inline-block">
+                <i class="fas fa-arrow-left mr-2"></i> BACK TO HOME
+            </a>
+            <h1 class="text-4xl font-extrabold mb-2">Technical Catalog</h1>
+            <p class="text-blue-100 opacity-80">Detailed overview of our precision valve solutions</p>
+        </div>
     </header>
-    <main>
-        <section id="pneumatic-valves">
-            <h2>Pneumatic Valves</h2>
-            <ul class="valve-list">
-                <li data-type="Directional control valve">Directional control valves</li>
-                <li data-type="Solenoid valve">Solenoid valves</li>
-                <li data-type="Manual/Mechanical valve">Manual/Mechanical valves</li>
-                <li data-type="Flow control valve">Flow control valves</li>
-                <li data-type="Pressure control valve">Pressure control valves</li>
-                <li data-type="Check valve">Check valves</li>
-                <li data-type="Quick exhaust valve">Quick exhaust valves</li>
-            </ul>
-        </section>
-        <section id="hydraulic-valves">
-            <h2>Hydraulic Valves</h2>
-            <ul class="valve-list">
-                <li data-type="Directional control valve">Directional control valves</li>
-                <li data-type="Pressure control valve">Pressure control valves</li>
-                <li data-type="Flow control valve">Flow control valves</li>
-                <li data-type="Check valve">Check valves</li>
-                <li data-type="Proportional valve">Proportional valves</li>
-                <li data-type="Cartridge valve">Cartridge valves</li>
-            </ul>
-        </section>
+
+    <main class="max-w-5xl mx-auto px-4 py-12">
+        <div class="valve-grid" id="valveGrid">
+            <!-- Dynamically populated -->
+        </div>
+
+        <!-- Detail Panel -->
+        <div id="detailPanel">
+            <div class="flex flex-col md:flex-row gap-8">
+                <div class="md:w-1/3">
+                    <div id="detailIcon" class="h-48 w-full bg-slate-100 rounded-xl flex items-center justify-center text-4xl text-slate-400">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                </div>
+                <div class="md:w-2/3">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span id="detailBadge" class="badge"></span>
+                        <span id="detailType" class="text-slate-500 font-medium text-sm"></span>
+                    </div>
+                    <h2 id="detailName" class="text-3xl font-bold text-slate-900 mb-4"></h2>
+                    <p id="detailDesc" class="text-slate-600 text-lg mb-8 leading-relaxed"></p>
+                    <div id="specsGrid" class="grid grid-cols-2 gap-4 mb-8">
+                        <!-- Dynamically populated -->
+                    </div>
+
+                    <button id="aiPromptBtn" class="w-full md:w-auto bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 px-6 rounded-xl transition duration-300 flex items-center justify-center gap-2">
+                        <span>Ask Claude about this valve</span>
+                        <i class="fas fa-external-link-alt text-xs opacity-60"></i>
+                    </button>
+                </div>
+            </div>
+            <button onclick="closeDetail()" class="mt-8 text-slate-400 hover:text-slate-600 font-medium transition">
+                <i class="fas fa-times mr-2"></i> CLOSE SPECIFICATIONS
+            </button>
+        </div>
     </main>
     <footer>
         &copy; 2025 Valve Reference Portal
     </footer>
     <!-- Tooltip -->
     <div id="tooltip" class="tooltip"></div>
-    <script src="script.js"></script>
+    <script>
+        const valvesData = [
+            // Pneumatic
+            { id: 1, name: "Pneumatic Directional Valve", category: "Pneumatic", tag: "Control Unit", desc: "A precision-engineered unit for directing compressed air to various actuators in industrial systems.", specs: { Ports: "1/4\" - 1/2\" NPT", Pressure: "10 Bar", Actuation: "Air Pilot", Material: "Anodized Aluminum" } },
+            { id: 2, name: "Solenoid Valve", category: "Pneumatic", tag: "Electronic", desc: "Electromechanically operated valve designed for rapid switching and automated flow control.", specs: { Ports: "1/8\" - 3/8\" NPT", Pressure: "8.5 Bar", Actuation: "24V DC / 220V AC", Material: "Brass / Stainless Steel" } },
+            { id: 3, name: "Manual Valve", category: "Pneumatic", tag: "Mechanical", desc: "Hand-operated mechanical valve providing robust control in environments without electrical power.", specs: { Ports: "1/4\" NPT", Pressure: "12 Bar", Actuation: "Lever / Push Button", Material: "Zinc Die-cast" } },
+            { id: 4, name: "Flow Control Valve", category: "Pneumatic", tag: "Flow Regulation", desc: "Provides high-precision adjustment of compressed air speed to control cylinder extension and retraction.", specs: { Ports: "1/4\" Swivel", Pressure: "10 Bar", Actuation: "Needle Screw", Material: "Nickel Plated Brass" } },
+            { id: 5, name: "Pressure Control Valve", category: "Pneumatic", tag: "Regulator", desc: "Maintains a constant downstream pressure regardless of fluctuations in the main supply line.", specs: { Ports: "1/2\" NPT", Pressure: "0.5 - 12 Bar", Actuation: "Diaphragm", Material: "Polyamide / Brass" } },
+            { id: 6, name: "Check Valve", category: "Pneumatic", tag: "Safety", desc: "Ensures unidirectional air flow while preventing back-pressure damage to sensitive upstream components.", specs: { Ports: "1/4\" - 3/4\"", Pressure: "15 Bar", Actuation: "Poppet / Spring", Material: "Stainless Steel 304" } },
+            { id: 7, name: "Quick Exhaust Valve", category: "Pneumatic", tag: "Exhaust", desc: "Increases cylinder speed by allowing exhausted air to vent directly to the atmosphere.", specs: { Ports: "1/4\" - 1/2\"", Pressure: "10 Bar", Actuation: "Differential Pressure", Material: "Aluminum Alloy" } },
+            
+            // Hydraulic
+            { id: 8, name: "Hydraulic Directional Valve", category: "Hydraulic", tag: "Fluid Direction", desc: "High-pressure multi-stage valve for managing complex fluid paths in heavy machinery.", specs: { Ports: "G 1/2\" - G 1\"", Pressure: "350 Bar", Actuation: "Hydraulic Pilot", Material: "Cast Iron" } },
+            { id: 9, name: "Hydraulic Pressure Valve", category: "Hydraulic", tag: "Relief", desc: "Protects hydraulic circuits by limiting the maximum system pressure to a safe, preset value.", specs: { Ports: "G 3/4\"", Pressure: "210 Bar", Actuation: "Direct Operated", Material: "Hardened Steel" } },
+            { id: 10, name: "Hydraulic Flow Valve", category: "Hydraulic", tag: "Precision Flow", desc: "Compensates for pressure changes to maintain a constant hydraulic fluid flow rate.", specs: { Ports: "G 1/2\"", Pressure: "250 Bar", Actuation: "Pressure Compensated", Material: "Carbon Steel" } },
+            { id: 11, name: "Hydraulic Check Valve", category: "Hydraulic", tag: "Safety", desc: "Zero-leakage poppet valve designed to hold hydraulic loads in place indefinitely.", specs: { Ports: "G 3/8\" - G 1\"", Pressure: "400 Bar", Actuation: "Pilot to Open", Material: "High Tensile Steel" } },
+            { id: 12, name: "Proportional Valve", category: "Hydraulic", tag: "Precision Variable", desc: "Provides infinitely variable control of hydraulic flow based on a variable input signal.", specs: { Ports: "CETOP 3 / NG6", Pressure: "315 Bar", Actuation: "Proportional Solenoid", Material: "Steel / Cast Iron" } },
+            { id: 13, name: "Cartridge Valve", category: "Hydraulic", tag: "Compact Design", desc: "Compact manifold-integrated valve providing high power density and modularity.", specs: { Ports: "Standard Cavity", Pressure: "420 Bar", Actuation: "Screw-in / Slip-in", Material: "Ductile Iron" } }
+        ];
+
+        let currentActiveId = null;
+
+        function renderGrid() {
+            const grid = document.getElementById('valveGrid');
+            grid.innerHTML = valvesData.map(valve => `
+                <div onclick="showDetail(${valve.id})" class="valve-card" id="card-${valve.id}">
+                    <span class="badge badge-${valve.category.toLowerCase()}">${valve.category}</span>
+                    <h3 class="text-lg font-bold mt-3">${valve.name}</h3>
+                    <div class="type-badge">${valve.tag}</div>
+                </div>
+            `).join('');
+        }
+
+        function showDetail(id) {
+            const valve = valvesData.find(v => v.id === id);
+            const panel = document.getElementById('detailPanel');
+            const cards = document.querySelectorAll('.valve-card');
+            
+            if (currentActiveId === id) {
+                closeDetail();
+                return;
+            }
+
+            currentActiveId = id;
+            
+            // Update Content
+            document.getElementById('detailName').innerText = valve.name;
+            document.getElementById('detailBadge').innerText = valve.category;
+            document.getElementById('detailBadge').className = `badge badge-${valve.category.toLowerCase()}`;
+            document.getElementById('detailDesc').innerText = valve.desc;
+            document.getElementById('detailType').innerText = valve.category + ' Series';
+            
+            // Populate Specs Grid
+            const specsGrid = document.getElementById('specsGrid');
+            specsGrid.innerHTML = Object.entries(valve.specs).map(([key, value]) => `
+                <div class="bg-slate-50 p-4 rounded-lg">
+                    <span class="block text-xs font-bold text-slate-400 uppercase mb-1">${key}</span>
+                    <span class="text-slate-700 font-semibold">${value}</span>
+                </div>
+            `).join('');
+            
+            // Update AI Prompt Button
+            const promptBtn = document.getElementById('aiPromptBtn');
+            promptBtn.onclick = () => {
+                const prompt = `Tell me more about ${valve.name} in ${valve.category} systems`;
+                if (typeof sendPrompt === 'function') {
+                    sendPrompt(prompt);
+                } else {
+                    console.log("Prompt sent to AI:", prompt);
+                    alert(`Prompting AI: "${prompt}"\n(sendPrompt function would be called here)`);
+                }
+            };
+            
+            panel.classList.add('open');
+            
+            cards.forEach(c => c.classList.remove('active'));
+            document.getElementById(`card-${id}`).classList.add('active');
+
+            setTimeout(() => {
+                panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 300);
+        }
+
+        function closeDetail() {
+            const panel = document.getElementById('detailPanel');
+            panel.classList.remove('open');
+            document.querySelectorAll('.valve-card').forEach(c => c.classList.remove('active'));
+            currentActiveId = null;
+        }
+
+        // Initialize
+        renderGrid();
+    </script>
 </body>
 </html>
