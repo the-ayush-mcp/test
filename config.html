@@ -1,0 +1,2553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Config - ARG ENTERPRISES</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="theme.css">
+    <script src="scripts/site-config.js"></script>
+    <style>
+        /* ── CONFIG PANEL SPECIFIC STYLES ── */
+        body { 
+            font-family: var(--font-body); 
+            background: var(--bg-body); 
+            color: var(--text-primary); 
+            scroll-behavior: smooth;
+        }
+        
+        .sidebar { 
+            width: 260px; 
+            background: var(--bg-surface); 
+            border-right: 1px solid var(--border); 
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .sidebar-link { 
+            padding: 14px 24px; 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            color: var(--text-secondary); 
+            cursor: pointer; 
+            transition: all .2s; 
+            border-left: 4px solid transparent;
+            font-weight: 500;
+        }
+        
+        .sidebar-link:hover { 
+            background: var(--bg-surface-hover); 
+            color: var(--secondary); 
+        }
+        
+        .sidebar-link.active { 
+            background: var(--bg-surface-hover); 
+            color: var(--secondary); 
+            border-left-color: var(--secondary); 
+            font-weight: 700;
+        }
+
+        [data-theme="dark"] .sidebar-link.active {
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+
+        .kpi-card { 
+            background: var(--bg-surface); 
+            border-radius: var(--radius); 
+            padding: 1.5rem; 
+            border: 1px solid var(--border); 
+            position: relative; 
+            overflow: hidden; 
+            box-shadow: var(--shadow); 
+        }
+        
+        .kpi-strip { position: absolute; top: 0; left: 0; width: 4px; height: 100%; }
+        
+        .tab-section { display: none; animation: fadeIn 0.4s ease-out; }
+        .tab-section.active { display: block; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tbl { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+        .tbl th { 
+            text-align: left; 
+            padding: 10px 20px; 
+            font-size: 0.75rem; 
+            text-transform: uppercase; 
+            letter-spacing: .05em; 
+            color: var(--text-muted); 
+            font-family: var(--font-heading);
+        }
+        
+        .tbl td { 
+            padding: 16px 20px; 
+            background: var(--bg-surface); 
+            border-top: 1px solid var(--border); 
+            border-bottom: 1px solid var(--border); 
+            color: var(--text-primary); 
+        }
+        
+        .tbl td:first-child { border-left: 1px solid var(--border); border-radius: 12px 0 0 12px; }
+        .tbl td:last-child { border-right: 1px solid var(--border); border-radius: 0 12px 12px 0; }
+        .tbl tr:hover td { background: var(--bg-surface-hover); border-color: var(--border-accent); }
+        
+        .badge { padding: 4px 12px; border-radius: 99px; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
+        .badge-admin { background: rgba(124, 58, 237, 0.1); color: #a78bfa; border: 1px solid rgba(124, 58, 237, 0.2); }
+        .badge-manager { background: rgba(37, 99, 235, 0.1); color: #60a5fa; border: 1px solid rgba(37, 99, 235, 0.2); }
+        .badge-editor { background: rgba(217, 119, 6, 0.1); color: #fb923c; border: 1px solid rgba(217, 119, 6, 0.2); }
+        .badge-viewer { background: rgba(100, 116, 139, 0.1); color: #94a3b8; border: 1px solid rgba(100, 116, 139, 0.2); }
+        
+        [data-theme="light"] .badge-admin { background: #F5F3FF; color: #7C3AED; }
+        [data-theme="light"] .badge-manager { background: #EFF6FF; color: #2563EB; }
+        [data-theme="light"] .badge-editor { background: #FFF7ED; color: #EA580C; }
+        [data-theme="light"] .badge-viewer { background: #F8FAFC; color: #64748B; }
+
+        .avatar { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 700; flex-shrink: 0; color: #fff; box-shadow: var(--shadow-sm); }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; box-shadow: 0 0 5px currentColor; }
+        
+        .section-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: all 0.3s ease; }
+        .section-card:hover { border-color: var(--secondary); transform: translateY(-2px); }
+        [data-theme="dark"] .section-card:hover { border-color: var(--primary); }
+
+        .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); display: none; z-index: 200; align-items: center; justify-content: center; }
+        .modal-bg.show { display: flex; }
+        .modal { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 1.5rem; padding: 2.5rem; width: 480px; max-width: 95vw; box-shadow: var(--shadow); }
+        
+        input.field, textarea.field, select.field { 
+            width: 100%; 
+            background: var(--bg-input); 
+            border: 1px solid var(--border); 
+            border-radius: 10px; 
+            padding: 12px 16px; 
+            color: var(--text-primary); 
+            font-size: .9rem; 
+            transition: all 0.2s;
+        }
+        input.field:focus, select.field:focus { 
+            border-color: var(--secondary); 
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); 
+            outline: none; 
+        }
+        [data-theme="dark"] input.field:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.1); }
+
+        .btn-primary { 
+            background: var(--secondary); 
+            color: white; 
+            font-weight: 600; 
+            padding: 12px 28px; 
+            border-radius: 10px; 
+            border: none; 
+            cursor: pointer; 
+            font-size: .85rem; 
+            transition: all 0.2s;
+            font-family: var(--font-heading);
+        }
+        .btn-primary:hover { transform: scale(1.02); opacity: 0.9; }
+        [data-theme="dark"] .btn-primary { background: var(--primary); color: #000; }
+
+        .btn-sm { padding: 8px 16px; font-size: .75rem; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; transition: all 0.2s; }
+        
+
+        .logo-circle { width: 40px; height: 40px; background: white; border-radius: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 2px solid var(--secondary); box-shadow: var(--shadow-sm); }
+        [data-theme="dark"] .logo-circle { border-color: var(--primary); }
+    </style>
+</head>
+<body>
+<header class="glass-header flex items-center justify-between">
+    <div class="flex items-center gap-3">
+        <div class="logo-circle"><img src="logo.png" alt="Logo" class="w-full h-full object-cover"></div>
+        <span class="font-bold text-sm"><span class="text-blue-400">ARG</span> CONFIG PANEL</span>
+    </div>
+    <div class="flex items-center gap-5">
+        <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()" title="Toggle Light/Dark">
+            <div class="knob" id="theme-knob"></div>
+        </button>
+        <a href="index.html" class="text-blue-400 hover:text-white transition text-xs font-bold tracking-widest"><i class="fas fa-arrow-left mr-2"></i>BACK</a>
+    </div>
+</header>
+
+<div class="flex" style="padding-top:100px; min-height:100vh;">
+    <!-- Sidebar -->
+    <aside class="sidebar flex-shrink-0 pt-4">
+        <div class="px-5 pb-4 text-xs font-bold text-slate-500 uppercase tracking-widest">Navigation</div>
+        <div class="sidebar-link active" onclick="showTab('dashboard')"><i class="fas fa-chart-pie w-5"></i>Dashboard</div>
+        <div class="sidebar-link" onclick="showTab('users')"><i class="fas fa-users w-5"></i>User Management</div>
+        <div class="sidebar-link" onclick="showTab('sections')"><i class="fas fa-boxes w-5"></i>Sections & Products</div>
+        <div class="sidebar-link" onclick="showTab('stats')"><i class="fas fa-chart-bar w-5"></i>Stats Boxes</div>
+        <div class="sidebar-link" onclick="showTab('catalog')"><i class="fas fa-list w-5"></i>Valve Catalog</div>
+        <div class="sidebar-link" onclick="showTab('range')"><i class="fas fa-layer-group w-5"></i>Product Range</div>
+        <div class="sidebar-link" onclick="showTab('products')"><i class="fas fa-boxes w-5"></i>Products Management</div>
+        <div class="sidebar-link" onclick="showTab('hero')"><i class="fas fa-heading w-5"></i>Hero & Features</div>
+        <div class="sidebar-link" onclick="showTab('partners')"><i class="fas fa-handshake w-5"></i>Partners</div>
+        <div class="sidebar-link" onclick="showTab('about')"><i class="fas fa-info-circle w-5"></i>About Us</div>
+        <div class="sidebar-link" onclick="showTab('contact')"><i class="fas fa-address-book w-5"></i>Contact Info</div>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 p-8 overflow-auto">
+
+        <!-- DASHBOARD -->
+        <div id="tab-dashboard" class="tab-section active">
+            <h1 class="text-2xl font-bold mb-6">Dashboard</h1>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                <div class="kpi-card"><div class="kpi-strip bg-blue-500"></div><div class="text-xs text-slate-400 mb-1">Total Users</div><div class="text-3xl font-extrabold" id="kpi-users">24</div></div>
+                <div class="kpi-card"><div class="kpi-strip bg-purple-500"></div><div class="text-xs text-slate-400 mb-1">Admins</div><div class="text-3xl font-extrabold" id="kpi-admins">3</div></div>
+                <div class="kpi-card"><div class="kpi-strip bg-emerald-500"></div><div class="text-xs text-slate-400 mb-1">Sections</div><div class="text-3xl font-extrabold" id="kpi-sections">3</div></div>
+                <div class="kpi-card"><div class="kpi-strip bg-amber-500"></div><div class="text-xs text-slate-400 mb-1">Products</div><div class="text-3xl font-extrabold" id="kpi-products">0</div></div>
+            </div>
+            <h2 class="text-lg font-bold mb-4">Activity Log</h2>
+            <table class="tbl"><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Detail</th></tr></thead><tbody id="activity-log"></tbody></table>
+        </div>
+
+        <!-- USERS -->
+        <div id="tab-users" class="tab-section">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-2xl font-bold">User Management</h1>
+                <div class="flex gap-2" id="user-actions-btns">
+                    <button class="btn-primary" onclick="openUserModal()"><i class="fas fa-plus mr-2"></i>Add User</button>
+                </div>
+            </div>
+
+            <!-- Sub-tabs -->
+            <div class="flex gap-8 border-b border-slate-700/50 mb-6">
+                <button class="pb-3 border-b-2 border-blue-500 font-bold text-sm text-blue-400 transition-all user-subtab-btn" onclick="showUserSubTab('list')" id="btn-subtab-list">
+                    <i class="fas fa-user-friends mr-2"></i>Users List
+                </button>
+                <button class="pb-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 text-sm transition-all user-subtab-btn" onclick="showUserSubTab('perms')" id="btn-subtab-perms">
+                    <i class="fas fa-shield-alt mr-2"></i>Roles & Permissions
+                </button>
+            </div>
+
+            <!-- User List Sub-tab -->
+            <div id="subtab-users-list" class="user-subtab-content">
+                <input type="text" class="field mb-6" placeholder="Search users by name or email..." id="user-search" oninput="renderUsers()">
+                <table class="tbl"><thead><tr><th></th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody id="user-table"></tbody></table>
+            </div>
+
+            <!-- Permissions Sub-tab -->
+            <div id="subtab-users-perms" class="user-subtab-content hidden">
+                <div class="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4 mb-6">
+                    <p class="text-xs text-blue-300"><i class="fas fa-info-circle mr-2"></i>This matrix defines what each role can access. Changes here are system-wide.</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="tbl">
+                        <thead><tr><th>Permission</th><th>Admin</th><th>Manager</th><th>Editor</th><th>Viewer</th></tr></thead>
+                        <tbody id="perm-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTIONS -->
+        <div id="tab-sections" class="tab-section">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-2xl font-bold">Sections & Products</h1>
+                <button class="btn-primary" onclick="openSectionModal()"><i class="fas fa-plus mr-2"></i>Add Section</button>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6" id="section-grid"></div>
+        </div>
+
+        <!-- STATS BOXES -->
+        <div id="tab-stats" class="tab-section">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-2xl font-bold">Stats Boxes Configuration</h1>
+                <button class="btn-primary" onclick="openStatModal()"><i class="fas fa-plus mr-2"></i>Add Box</button>
+            </div>
+            <p class="text-sm text-slate-400 mb-6 italic">Control the KPI boxes shown on the home page hero section.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="stats-config-grid"></div>
+        </div>
+
+        <!-- VALVE CATALOG -->
+        <div id="tab-catalog" class="tab-section">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-2xl font-bold">Valve Catalog Management</h1>
+                <button class="btn-primary" onclick="openValveModal()"><i class="fas fa-plus mr-2"></i>Add Section</button>
+            </div>
+            <div class="flex items-center gap-3 mb-6">
+                <button class="btn-sm bg-blue-600/20 text-blue-400 catalog-filter active" onclick="filterCatalog('all')">All</button>
+                <button class="btn-sm bg-slate-800 text-slate-400 catalog-filter" onclick="filterCatalog('pneumatic')">Pneumatic</button>
+                <button class="btn-sm bg-slate-800 text-slate-400 catalog-filter" onclick="filterCatalog('hydraulic')">Hydraulic</button>
+            </div>
+            <p class="text-sm text-slate-400 mb-6 italic">Manage the "Valve Catalog" items displayed on the home page.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="catalog-config-grid"></div>
+        </div>
+
+        <!-- PRODUCT RANGE -->
+        <div id="tab-range" class="tab-section">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-2xl font-bold">Product Range Management</h1>
+                <button class="btn-primary" onclick="openRangeModal()"><i class="fas fa-plus mr-2"></i>Add Range Card</button>
+            </div>
+            <p class="text-sm text-slate-400 mb-6 italic">Manage the main product category cards on the home page.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="range-config-grid"></div>
+        </div>
+
+        <!-- PRODUCTS MANAGEMENT (Consolidated) -->
+        <div id="tab-products" class="tab-section">
+            <h1 class="text-2xl font-bold mb-6">Industrial Products Management</h1>
+            
+            <!-- Sub-tabs for Product Categories -->
+            <div class="flex gap-4 border-b border-slate-700/50 mb-8 overflow-x-auto pb-1 no-scrollbar">
+                <button class="pb-3 border-b-2 border-blue-500 font-bold text-sm text-blue-400 prod-subtab-btn whitespace-nowrap" onclick="showProdSubTab('gearboxes')" id="btn-prod-gearboxes">Gearboxes</button>
+                <button class="pb-3 border-b-2 border-transparent text-slate-400 text-sm prod-subtab-btn whitespace-nowrap" onclick="showProdSubTab('motors')" id="btn-prod-motors">Motors</button>
+                <button class="pb-3 border-b-2 border-transparent text-slate-400 text-sm prod-subtab-btn whitespace-nowrap" onclick="showProdSubTab('valves')" id="btn-prod-valves">Valves</button>
+                <button class="pb-3 border-b-2 border-transparent text-slate-400 text-sm prod-subtab-btn whitespace-nowrap" onclick="showProdSubTab('pumps')" id="btn-prod-pumps">Pumps</button>
+                <button class="pb-3 border-b-2 border-transparent text-slate-400 text-sm prod-subtab-btn whitespace-nowrap" onclick="showProdSubTab('crushers')" id="btn-prod-crushers">Crusher Spares</button>
+                <button class="pb-3 border-b-2 border-transparent text-slate-400 text-sm prod-subtab-btn whitespace-nowrap" onclick="showProdSubTab('electrical')" id="btn-prod-electrical">Electrical</button>
+                <button class="pb-3 border-b-2 border-transparent text-slate-400 text-sm prod-subtab-btn whitespace-nowrap" onclick="showProdSubTab('manipulators')" id="btn-prod-manipulators">Manipulators</button>
+            </div>
+
+            <!-- Gearboxes Sub-tab -->
+            <div id="prod-subtab-gearboxes" class="prod-subtab-content">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold">Gearbox Management</h2>
+                    <button class="btn-primary" onclick="openGearboxModal()"><i class="fas fa-plus mr-2"></i>Add Gearbox</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="gearbox-config-grid"></div>
+            </div>
+
+            <!-- Motors Sub-tab -->
+            <div id="prod-subtab-motors" class="prod-subtab-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold">Motors Management</h2>
+                    <button class="btn-primary" onclick="openMotorModal()"><i class="fas fa-plus mr-2"></i>Add Item</button>
+                </div>
+                <div class="flex gap-8 border-b border-slate-700/50 mb-6">
+                    <button class="pb-3 border-b-2 border-blue-500 font-bold text-sm text-blue-400 motor-subtab-btn" onclick="showMotorSubTab('overview')" id="btn-motor-overview">Overview Cards</button>
+                    <button class="pb-3 border-b-2 border-transparent text-slate-400 text-sm motor-subtab-btn" onclick="showMotorSubTab('tech')" id="btn-motor-tech">Technical Data</button>
+                </div>
+                <div id="subtab-motor-overview" class="motor-subtab-content">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="motor-overview-grid"></div>
+                </div>
+                <div id="subtab-motor-tech" class="motor-subtab-content hidden">
+                    <div class="overflow-x-auto">
+                        <table class="tbl">
+                            <thead><tr><th>Model</th><th>Power</th><th>Speed</th><th>Frame</th><th>Efficiency</th><th>Actions</th></tr></thead>
+                            <tbody id="motor-tech-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Valves Sub-tab -->
+            <div id="prod-subtab-valves" class="prod-subtab-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold">Valves Management</h2>
+                    <button class="btn-primary" onclick="openValveManageModal()"><i class="fas fa-plus mr-2"></i>Add Item</button>
+                </div>
+                <div class="flex gap-8 border-b border-slate-700/50 mb-6">
+                    <button class="pb-3 border-b-2 border-blue-500 font-bold text-sm text-blue-400 valve-subtab-btn" onclick="showValveSubTab('overview')" id="btn-valve-overview">Overview Cards</button>
+                    <button class="pb-3 border-b-2 border-transparent text-slate-400 text-sm valve-subtab-btn" onclick="showValveSubTab('tech')" id="btn-valve-tech">Technical Catalog</button>
+                </div>
+                <div id="subtab-valve-overview" class="valve-subtab-content">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="valve-overview-grid"></div>
+                </div>
+                <div id="subtab-valve-tech" class="valve-subtab-content hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="valve-tech-grid"></div>
+                </div>
+            </div>
+
+            <!-- Pumps Sub-tab -->
+            <div id="prod-subtab-pumps" class="prod-subtab-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold">Pumps & Spares</h2>
+                    <button class="btn-primary" onclick="openPumpModal()"><i class="fas fa-plus mr-2"></i>Add Pump Card</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="pumps-config-grid"></div>
+            </div>
+
+            <!-- Crushers Sub-tab -->
+            <div id="prod-subtab-crushers" class="prod-subtab-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold">Crusher Spares</h2>
+                    <button class="btn-primary" onclick="openCrusherModal()"><i class="fas fa-plus mr-2"></i>Add Part Card</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="crushers-config-grid"></div>
+            </div>
+
+            <!-- Electrical Sub-tab -->
+            <div id="prod-subtab-electrical" class="prod-subtab-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold">Electrical & Automation</h2>
+                    <button class="btn-primary" onclick="openElectricalModal()"><i class="fas fa-plus mr-2"></i>Add Component</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="electrical-config-grid"></div>
+            </div>
+
+            <!-- Manipulators Sub-tab -->
+            <div id="prod-subtab-manipulators" class="prod-subtab-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold">Manipulators (Lift)</h2>
+                </div>
+                <div class="flex gap-8 border-b border-slate-700/50 mb-6">
+                    <button class="pb-3 border-b-2 border-blue-500 font-bold text-sm text-blue-400 manip-subtab-btn" onclick="showManipSubTab('systems')" id="btn-manip-systems">Lifting Systems</button>
+                    <button class="pb-3 border-b-2 border-transparent text-slate-400 text-sm manip-subtab-btn" onclick="showManipSubTab('benefits')" id="btn-manip-benefits">Benefit Cards</button>
+                </div>
+                <div id="subtab-manip-systems" class="manip-subtab-content">
+                    <div class="flex justify-end mb-4">
+                        <button class="btn-sm bg-blue-600 text-white" onclick="openManipulatorFeatureModal()"><i class="fas fa-plus mr-2"></i>Add System</button>
+                    </div>
+                    <div id="manipulator-features-list" class="space-y-4"></div>
+                </div>
+                <div id="subtab-manip-benefits" class="manip-subtab-content hidden">
+                    <div class="flex justify-end mb-4">
+                        <button class="btn-sm bg-blue-600 text-white" onclick="openManipulatorBenefitModal()"><i class="fas fa-plus mr-2"></i>Add Benefit Card</button>
+                    </div>
+                    <div id="manipulator-benefits-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HERO & FEATURES -->
+        <div id="tab-hero" class="tab-section">
+            <h1 class="text-2xl font-bold mb-6">Hero & Features Management</h1>
+            
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold">"Why Choose Us" Features</h3>
+                <button class="btn-sm bg-blue-600 text-white" onclick="openFeatureModal()"><i class="fas fa-plus mr-2"></i>Add Feature</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="features-config-grid"></div>
+        </div>
+
+        <!-- PARTNERS -->
+        <div id="tab-partners" class="tab-section">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-2xl font-bold">Partner Logos</h1>
+                <button class="btn-primary" onclick="openPartnerModal()"><i class="fas fa-plus mr-2"></i>Add Partner</button>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4" id="partners-config-grid"></div>
+        </div>
+
+        <!-- ABOUT US -->
+        <div id="tab-about" class="tab-section">
+            <h1 class="text-2xl font-bold mb-6">About Us Management</h1>
+            <div class="section-card p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="space-y-4">
+                        <label class="block text-sm font-bold text-slate-400">Section Content</label>
+                        <input class="field" id="a-title" placeholder="Title">
+                        <textarea class="field h-32" id="a-desc1" placeholder="Paragraph 1"></textarea>
+                        <textarea class="field h-32" id="a-desc2" placeholder="Paragraph 2"></textarea>
+                        <input class="field" id="a-image" placeholder="Main Image URL">
+                    </div>
+                    <div class="space-y-4">
+                        <label class="block text-sm font-bold text-slate-400">Key Statistics</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-[10px] uppercase text-slate-500">Products Value</label>
+                                <input class="field mt-1" id="a-s1-v" placeholder="500+">
+                                <input class="field mt-1" id="a-s1-l" placeholder="Products">
+                            </div>
+                            <div>
+                                <label class="text-[10px] uppercase text-slate-500">Brands Value</label>
+                                <input class="field mt-1" id="a-s2-v" placeholder="50+">
+                                <input class="field mt-1" id="a-s2-l" placeholder="Brands">
+                            </div>
+                            <div>
+                                <label class="text-[10px] uppercase text-slate-500">Clients Value</label>
+                                <input class="field mt-1" id="a-s3-v" placeholder="1000+">
+                                <input class="field mt-1" id="a-s3-l" placeholder="Clients">
+                            </div>
+                            <div>
+                                <label class="text-[10px] uppercase text-slate-500">Support Value</label>
+                                <input class="field mt-1" id="a-s4-v" placeholder="24/7">
+                                <input class="field mt-1" id="a-s4-l" placeholder="Support">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <button class="btn-primary" onclick="saveAbout()">Save About Us Changes</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTACT INFO -->
+        <div id="tab-contact" class="tab-section">
+            <h1 class="text-2xl font-bold mb-6">Contact Info Management</h1>
+            <div class="section-card p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="space-y-4">
+                        <label class="block text-sm font-bold text-slate-400">Communication Details</label>
+                        <input class="field" id="c-phone" placeholder="Phone Number">
+                        <input class="field" id="c-email" placeholder="Email Address">
+                        <input class="field" id="c-map" placeholder="Google Maps Link">
+                    </div>
+                    <div class="space-y-4">
+                        <label class="block text-sm font-bold text-slate-400">Physical Address</label>
+                        <textarea class="field h-32" id="c-address" placeholder="Full Address"></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <button class="btn-primary" onclick="saveContact()">Save Contact Changes</button>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- User Modal -->
+<div class="modal-bg" id="user-modal">
+    <div class="modal">
+        <h3 class="text-lg font-bold mb-4" id="user-modal-title">Add User</h3>
+        <input type="hidden" id="edit-user-id">
+        <div class="space-y-3">
+            <input class="field" placeholder="Full Name" id="u-name">
+            <input class="field" placeholder="Email" id="u-email">
+            <select class="field" id="u-role"><option>Admin</option><option>Manager</option><option>Editor</option><option selected>Viewer</option></select>
+            <select class="field" id="u-status"><option>Active</option><option>Inactive</option></select>
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+            <button class="btn-sm bg-slate-700 text-slate-300" onclick="closeModal('user-modal')">Cancel</button>
+            <button class="btn-primary" onclick="saveUser()">Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- Section Modal -->
+<div class="modal-bg" id="section-modal">
+    <div class="modal">
+        <h3 class="text-lg font-bold mb-4">Add Section</h3>
+        <div class="space-y-3">
+            <input class="field" placeholder="Section Name" id="s-name">
+            <input class="field" placeholder="Short Description" id="s-desc">
+            <input class="field" placeholder="Image URL (Thumbnail)" id="s-image">
+            <div class="grid grid-cols-2 gap-3">
+                <input class="field" placeholder="FontAwesome Icon (e.g. fas fa-cog)" id="s-icon">
+                <input class="field" type="color" value="#3b82f6" id="s-color" style="height:42px;">
+            </div>
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+            <button class="btn-sm bg-slate-700 text-slate-300" onclick="closeModal('section-modal')">Cancel</button>
+            <button class="btn-primary" onclick="addSection()">Create</button>
+        </div>
+    </div>
+</div>
+
+<!-- Product Modal -->
+<div class="modal-bg" id="product-modal">
+    <div class="modal">
+        <h3 class="text-lg font-bold mb-4">Add Product</h3>
+        <input type="hidden" id="p-section-id">
+        <div class="space-y-3">
+            <input class="field" placeholder="Product Name" id="p-name">
+            <input class="field" placeholder="Type Tag (e.g. Gate Valve)" id="p-type">
+            <input class="field" placeholder="Part Number (e.g. ARG-PV-001)" id="p-partno">
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+            <button class="btn-sm bg-slate-700 text-slate-300" onclick="closeModal('product-modal')">Cancel</button>
+            <button class="btn-primary" onclick="addProduct()">Add Product</button>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Modal -->
+<div class="modal-bg" id="stat-modal">
+    <div class="modal">
+        <h3 class="text-lg font-bold mb-4" id="stat-modal-title">Stats Box</h3>
+        <input type="hidden" id="edit-stat-id">
+        <div class="space-y-3">
+            <input class="field" placeholder="Box Title (e.g. Total Valves)" id="st-title">
+            <input class="field" placeholder="Description/Tooltip" id="st-desc">
+            <select class="field" id="st-value-type">
+                <option value="auto">Auto-Calculate (from list)</option>
+                <option value="manual">Manual Entry</option>
+            </select>
+            <input class="field" placeholder="Manual Value (if manual selected)" id="st-value">
+            <input class="field" placeholder="FontAwesome Icon (e.g. fas fa-faucet)" id="st-icon">
+            <div class="flex items-center gap-3">
+                <span class="text-xs text-slate-400">Accent Color:</span>
+                <input class="field" type="color" id="st-color" style="height:42px; width:60px; padding:2px;">
+            </div>
+            <div class="flex items-center gap-2 px-2">
+                <input type="checkbox" id="st-highlighted">
+                <label for="st-highlighted" class="text-sm">Highlight Box</label>
+            </div>
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+            <button class="btn-sm bg-slate-700 text-slate-300" onclick="closeModal('stat-modal')">Cancel</button>
+            <button class="btn-primary" onclick="saveStatBox()">Save Box</button>
+        </div>
+    </div>
+</div>
+
+<!-- Gearbox Modal -->
+<div class="modal-bg" id="gearbox-modal">
+    <div class="modal">
+        <h3 class="text-lg font-bold mb-4">Gearbox Product</h3>
+        <input type="hidden" id="edit-gearbox-id">
+        <div class="space-y-3">
+            <input class="field" placeholder="Gearbox Title" id="gb-title">
+            <textarea class="field" placeholder="Description" id="gb-desc" rows="3"></textarea>
+            <input class="field" placeholder="Image URL (e.g. assets/gearbox/main.png)" id="gb-image">
+            <div class="grid grid-cols-2 gap-3">
+                <input class="field" placeholder="Icon (fas fa-cog)" id="gb-icon">
+                <input class="field" placeholder="Tags (e.g. Helical)" id="gb-tags">
+            </div>
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+            <button class="btn-sm bg-slate-700 text-slate-300" onclick="closeModal('gearbox-modal')">Cancel</button>
+            <button class="btn-primary" onclick="saveGearbox()">Save Gearbox</button>
+        </div>
+    </div>
+</div>
+
+<!-- Valve Modal -->
+<div class="modal-bg" id="valve-modal">
+    <div class="modal">
+        <h3 class="text-lg font-bold mb-4" id="valve-modal-title">Valve Product</h3>
+        <input type="hidden" id="edit-valve-id">
+        <div class="space-y-3">
+            <input class="field" placeholder="Valve Name (e.g. Knife Gate Valve)" id="v-name">
+            <select class="field" id="v-category">
+                <option value="pneumatic">Pneumatic</option>
+                <option value="hydraulic">Hydraulic</option>
+            </select>
+            <textarea class="field" placeholder="Description" id="v-desc" rows="3"></textarea>
+            <input class="field" placeholder="Image URL (e.g. assets/valves/knife.png)" id="v-image">
+            <input class="field" placeholder="FontAwesome Icon (e.g. fas fa-sync)" id="v-icon">
+            <input class="field bg-slate-900/50" placeholder="Hidden Info / Codes (Private)" id="v-hidden">
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+            <button class="btn-sm bg-slate-700 text-slate-300" onclick="closeModal('valve-modal')">Cancel</button>
+            <button class="btn-primary" onclick="saveValve()">Save Product</button>
+        </div>
+    </div>
+</div>
+
+<!-- Range Modal -->
+<div class="modal-bg" id="range-modal">
+    <div class="modal">
+        <h3 class="text-lg font-bold mb-4" id="range-modal-title">Product Range Card</h3>
+        <input type="hidden" id="edit-range-id">
+        <div class="space-y-3">
+            <input class="field" placeholder="Title (e.g. Industrial Motors)" id="r-title">
+            <textarea class="field" placeholder="Description" id="r-desc" rows="2"></textarea>
+            <div class="grid grid-cols-2 gap-3">
+                <input class="field" placeholder="Icon (fas fa-bolt)" id="r-icon">
+                <input class="field" type="color" id="r-color" style="height:42px; padding:2px;">
+            </div>
+            <input class="field" placeholder="Hero Image URL" id="r-image">
+            <div class="grid grid-cols-2 gap-3">
+                <input class="field" placeholder="Sub-types Label (Types:)" id="r-label">
+                <input class="field" placeholder="Link URL (motors.html)" id="r-link">
+            </div>
+            <input class="field" placeholder="Types List (Comma separated)" id="r-types">
+            <div class="flex items-center gap-2 text-slate-400 text-sm">
+                <input type="checkbox" id="r-visible">
+                <label for="r-visible">Visible on Homepage</label>
+            </div>
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+            <button class="btn-sm bg-slate-700 text-slate-300" onclick="closeModal('range-modal')">Cancel</button>
+            <button class="btn-primary" onclick="saveRange()">Save Card</button>
+        </div>
+    </div>
+</div>
+
+<!-- Feature Modal -->
+<div class="modal-bg" id="feature-modal">
+    <div class="modal">
+        <h3 class="text-lg font-bold mb-4">Feature Item</h3>
+        <input type="hidden" id="edit-feature-id">
+        <div class="space-y-3">
+            <input class="field" placeholder="Title" id="f-title">
+            <textarea class="field" placeholder="Description" id="f-desc"></textarea>
+            <div class="grid grid-cols-2 gap-3">
+                <input class="field" placeholder="Icon (fas fa-cog)" id="f-icon">
+                <input class="field" type="color" id="f-color">
+            </div>
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+            <button class="btn-sm bg-slate-700 text-slate-300" onclick="closeModal('feature-modal')">Cancel</button>
+            <button class="btn-primary" onclick="saveFeature()">Save Feature</button>
+        </div>
+    </div>
+</div>
+
+<!-- Partner Modal -->
+<div class="modal-bg" id="partner-modal">
+    <div class="modal">
+        <h3 class="text-lg font-bold mb-4">Partner Logo</h3>
+        <input type="hidden" id="edit-partner-id">
+        <div class="space-y-3">
+            <input class="field" placeholder="Partner Name" id="p-name">
+            <input class="field" placeholder="Logo URL" id="p-logo">
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+            <button class="btn-sm bg-slate-700 text-slate-300" onclick="closeModal('partner-modal')">Cancel</button>
+            <button class="btn-primary" onclick="savePartner()">Save Partner</button>
+        </div>
+    </div>
+</div>
+
+<!-- Motor Overview Modal -->
+<div class="modal-bg" id="motor-overview-modal">
+    <div class="modal">
+        <h3 class="text-lg font-bold mb-4" id="mo-modal-title">Motor Card</h3>
+        <input type="hidden" id="edit-mo-id">
+        <div class="space-y-3">
+            <input class="field" placeholder="Title" id="mo-title">
+            <textarea class="field" placeholder="Description" id="mo-desc" rows="3"></textarea>
+            <input class="field" placeholder="Image URL" id="mo-image">
+            <div class="grid grid-cols-2 gap-3">
+                <input class="field" placeholder="FontAwesome Icon" id="mo-icon">
+                <input class="field" placeholder="Industry Tags" id="mo-tags">
+            </div>
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+            <button class="btn-sm bg-slate-700 text-slate-300" onclick="closeModal('motor-overview-modal')">Cancel</button>
+            <button class="btn-primary" onclick="saveMotorOverview()">Save Card</button>
+        </div>
+    </div>
+</div>
+
+<!-- Motor Tech Modal -->
+<div class="modal-bg" id="motor-tech-modal">
+    <div class="modal">
+        <h3 class="text-lg font-bold mb-4" id="mt-modal-title">Motor Technical Data</h3>
+        <input type="hidden" id="edit-mt-id">
+        <div class="space-y-3">
+            <input class="field" placeholder="Model Range" id="mt-model">
+            <input class="field" placeholder="Power (kW)" id="mt-power">
+            <input class="field" placeholder="Speed (RPM)" id="mt-speed">
+            <input class="field" placeholder="Frame Size" id="mt-frame">
+            <input class="field" placeholder="Efficiency" id="mt-efficiency">
+            <input class="field" placeholder="Applications" id="mt-apps">
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+            <button class="btn-sm bg-slate-700 text-slate-300" onclick="closeModal('motor-tech-modal')">Cancel</button>
+            <button class="btn-primary" onclick="saveMotorTech()">Save Spec</button>
+        </div>
+    </div>
+</div>
+
+<!-- Valve Overview Modal -->
+<div class="modal-bg" id="valve-overview-modal">
+    <div class="modal">
+        <h3 class="text-lg font-bold mb-4" id="vo-modal-title">Valve Card</h3>
+        <input type="hidden" id="edit-vo-id">
+        <div class="space-y-3">
+            <input class="field" placeholder="Title" id="vo-title">
+            <textarea class="field" placeholder="Description" id="vo-desc" rows="3"></textarea>
+            <input class="field" placeholder="Image URL" id="vo-image">
+            <div class="grid grid-cols-2 gap-3">
+                <input class="field" placeholder="FontAwesome Icon" id="vo-icon">
+                <input class="field" placeholder="Industry Tags" id="vo-tags">
+            </div>
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+            <button class="btn-sm bg-slate-700 text-slate-300" onclick="closeModal('valve-overview-modal')">Cancel</button>
+            <button class="btn-primary" onclick="saveValveOverview()">Save Card</button>
+        </div>
+    </div>
+</div>
+
+<!-- Valve Tech Modal -->
+<div class="modal-bg" id="valve-tech-modal">
+    <div class="modal">
+        <h3 class="text-lg font-bold mb-4" id="vt-modal-title">Valve Technical Data</h3>
+        <input type="hidden" id="edit-vt-id">
+        <div class="space-y-3">
+            <input class="field" placeholder="Valve Name" id="vt-name">
+            <select class="field" id="vt-category"><option>Pneumatic</option><option>Hydraulic</option></select>
+            <input class="field" placeholder="Tag (e.g. Safety)" id="vt-tag">
+            <textarea class="field" placeholder="Description" id="vt-desc" rows="2"></textarea>
+            <input class="field" placeholder="Image URL (Thumbnail)" id="vt-image">
+            <div class="grid grid-cols-2 gap-2">
+                <input class="field" placeholder="Ports" id="vt-ports">
+                <input class="field" placeholder="Pressure" id="vt-pressure">
+                <input class="field" placeholder="Actuation" id="vt-actuation">
+                <input class="field" placeholder="Material" id="vt-material">
+            </div>
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+            <button class="btn-sm bg-slate-700 text-slate-300" onclick="closeModal('valve-tech-modal')">Cancel</button>
+            <button class="btn-primary" onclick="saveValveTech()">Save Spec</button>
+        </div>
+    </div>
+</div>
+
+<!-- Pump Modal -->
+<div class="modal-bg" id="pump-modal">
+    <div class="modal">
+        <h3 class="text-lg font-bold mb-4" id="pump-modal-title">Pump Card</h3>
+        <input type="hidden" id="edit-pump-id">
+        <div class="space-y-3">
+            <input class="field" placeholder="Title" id="pm-title">
+            <textarea class="field" placeholder="Description" id="pm-desc" rows="3"></textarea>
+            <input class="field" placeholder="Image URL" id="pm-image">
+            <input class="field" placeholder="FontAwesome Icon" id="pm-icon">
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+            <button class="btn-sm bg-slate-700 text-slate-300" onclick="closeModal('pump-modal')">Cancel</button>
+            <button class="btn-primary" onclick="savePump()">Save Card</button>
+        </div>
+    </div>
+</div>
+
+<!-- Crusher Modal -->
+<div class="modal-bg" id="crusher-modal">
+    <div class="modal">
+        <h3 class="text-lg font-bold mb-4" id="cr-modal-title">Crusher Part Card</h3>
+        <input type="hidden" id="edit-crusher-id">
+        <div class="space-y-3">
+            <input class="field" placeholder="Title" id="cr-title">
+            <textarea class="field" placeholder="Description" id="cr-desc" rows="3"></textarea>
+            <input class="field" placeholder="Image URL" id="cr-image">
+            <div class="grid grid-cols-2 gap-2">
+                <input class="field" placeholder="Badge (e.g. Manganese Steel)" id="cr-badge">
+                <input class="field" placeholder="Tags (Metso • Sandvik)" id="cr-tags">
+            </div>
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+            <button class="btn-sm bg-slate-700 text-slate-300" onclick="closeModal('crusher-modal')">Cancel</button>
+            <button class="btn-primary" onclick="saveCrusher()">Save Card</button>
+        </div>
+    </div>
+</div>
+
+<!-- Electrical Modal -->
+<div class="modal-bg" id="electrical-modal">
+    <div class="modal">
+        <h3 class="text-lg font-bold mb-4" id="el-modal-title">Electrical Component</h3>
+        <input type="hidden" id="edit-electrical-id">
+        <div class="space-y-3">
+            <input class="field" placeholder="Title" id="el-title">
+            <textarea class="field" placeholder="Description" id="el-desc" rows="3"></textarea>
+            <input class="field" placeholder="Image URL" id="el-image">
+            <input class="field" placeholder="FontAwesome Icon" id="el-icon">
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+            <button class="btn-sm bg-slate-700 text-slate-300" onclick="closeModal('electrical-modal')">Cancel</button>
+            <button class="btn-primary" onclick="saveElectrical()">Save Component</button>
+        </div>
+    </div>
+</div>
+
+<!-- Manipulator System Modal -->
+<div class="modal-bg" id="manipulator-system-modal">
+    <div class="modal">
+        <h3 class="text-lg font-bold mb-4" id="ms-modal-title">Lifting System</h3>
+        <input type="hidden" id="edit-ms-id">
+        <div class="space-y-3">
+            <input class="field" placeholder="Title" id="ms-title">
+            <textarea class="field" placeholder="Description" id="ms-desc" rows="2"></textarea>
+            <input class="field" placeholder="Image URL" id="ms-image">
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+            <button class="btn-sm bg-slate-700 text-slate-300" onclick="closeModal('manipulator-system-modal')">Cancel</button>
+            <button class="btn-primary" onclick="saveManipulatorSystem()">Save System</button>
+        </div>
+    </div>
+</div>
+
+<!-- Manipulator Benefit Modal -->
+<div class="modal-bg" id="manipulator-benefit-modal">
+    <div class="modal">
+        <h3 class="text-lg font-bold mb-4" id="mb-modal-title">Benefit Card</h3>
+        <input type="hidden" id="edit-mb-id">
+        <div class="space-y-3">
+            <input class="field" placeholder="Title" id="mb-title">
+            <textarea class="field" placeholder="Description" id="mb-desc" rows="2"></textarea>
+            <input class="field" placeholder="Image URL" id="mb-image">
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+            <button class="btn-sm bg-slate-700 text-slate-300" onclick="closeModal('manipulator-benefit-modal')">Cancel</button>
+            <button class="btn-primary" onclick="saveManipulatorBenefit()">Save Benefit</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ── STATE ──
+let users = [
+    {id:1,name:'Ayush Adarsh',email:'ayush@arg.com',role:'Admin',status:'Active'},
+    {id:2,name:'Rahul Sharma',email:'rahul@arg.com',role:'Manager',status:'Active'},
+    {id:3,name:'Priya Singh',email:'priya@arg.com',role:'Editor',status:'Active'},
+    {id:4,name:'Vikram Patel',email:'vikram@arg.com',role:'Viewer',status:'Inactive'},
+    {id:5,name:'Anita Desai',email:'anita@arg.com',role:'Admin',status:'Active'},
+    {id:6,name:'Ravi Kumar',email:'ravi@arg.com',role:'Editor',status:'Active'},
+];
+let sections = [
+    {id:1,name:'Pneumatic Valves',icon:'<i class="fas fa-wrench"></i>',color:'#3b82f6',desc:'Air-operated valve systems',products:[
+        {id:1,name:'Solenoid Control Valve',type:'Solenoid',partNo:'ARG-PV-001'},
+        {id:2,name:'Directional Valve 5/2',type:'Directional',partNo:'ARG-PV-002'},
+    ]},
+    {id:2,name:'Hydraulic Valves',icon:'<i class="fas fa-tint"></i>',color:'#8b5cf6',desc:'High-pressure fluid control',products:[
+        {id:3,name:'Pressure Relief Valve',type:'Relief',partNo:'ARG-HV-001'},
+        {id:4,name:'Flow Control Valve',type:'Flow',partNo:'ARG-HV-002'},
+    ]},
+    {id:3,name:'Electric Components',icon:'<i class="fas fa-bolt"></i>',color:'#f59e0b',desc:'Automation & control hardware',products:[
+        {id:5,name:'3-Phase Contactor 40A',type:'Contactor',partNo:'ARG-EC-001'},
+        {id:6,name:'VFD 5HP Drive',type:'VFD',partNo:'ARG-EC-002'},
+    ]},
+];
+let activityLog = [
+    {time:'12:05 PM',user:'Ayush',action:'Created',detail:'Added Pumps & Spares page'},
+    {time:'11:48 AM',user:'Ayush',action:'Created',detail:'Added Crusher Parts page'},
+    {time:'11:43 AM',user:'Ayush',action:'Updated',detail:'Linked Motors tech specs'},
+    {time:'11:39 AM',user:'Ayush',action:'Created',detail:'Added Industrial Valves page'},
+    {time:'11:24 AM',user:'System',action:'Build',detail:'Gearboxes page deployed'},
+];
+let statsBoxes = loadStatsConfig();
+let valves = loadValvesConfig();
+let range = loadRangeConfig();
+let gearboxes = loadGearboxesConfig();
+let motorsOverview = loadMotorsOverviewConfig();
+let motorsTech = loadMotorsTechConfig();
+let valvesOverview = loadValvesOverviewConfig();
+let valvesTech = loadValvesTechConfig();
+let hero = loadHeroConfig();
+let features = loadFeaturesConfig();
+let partners = loadPartnersConfig();
+let about = loadAboutConfig();
+let contact = loadContactConfig();
+let pumps = loadPumpsConfig();
+let crushers = loadCrushersConfig();
+let electrical = loadElectricalConfig();
+let manipulators = loadManipulatorsConfig();
+let catalogActiveFilter = 'all';
+let nextUserId=7, nextSectionId=4, nextProductId=7;
+
+const permissions = [
+    ['View Dashboard','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-check text-green-500"></i>'],
+    ['Manage Users','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-times text-red-500"></i>','<i class="fas fa-times text-red-500"></i>','<i class="fas fa-times text-red-500"></i>'],
+    ['Edit Roles','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-times text-red-500"></i>','<i class="fas fa-times text-red-500"></i>','<i class="fas fa-times text-red-500"></i>'],
+    ['Create Sections','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-times text-red-500"></i>'],
+    ['Delete Sections','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-times text-red-500"></i>','<i class="fas fa-times text-red-500"></i>'],
+    ['Add Products','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-times text-red-500"></i>'],
+    ['Delete Products','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-times text-red-500"></i>','<i class="fas fa-times text-red-500"></i>'],
+    ['Edit Content','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-times text-red-500"></i>'],
+    ['Publish Pages','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-times text-red-500"></i>','<i class="fas fa-times text-red-500"></i>'],
+    ['View Analytics','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-check text-green-500"></i>'],
+    ['Export Data','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-times text-red-500"></i>','<i class="fas fa-times text-red-500"></i>'],
+    ['System Settings','<i class="fas fa-check text-green-500"></i>','<i class="fas fa-times text-red-500"></i>','<i class="fas fa-times text-red-500"></i>','<i class="fas fa-times text-red-500"></i>'],
+];
+
+// ── TABS ──
+function showTab(id){
+    document.querySelectorAll('.tab-section').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.sidebar-link').forEach(l=>l.classList.remove('active'));
+    document.getElementById('tab-'+id).classList.add('active');
+    if (event && event.currentTarget && event.currentTarget.classList) {
+        event.currentTarget.classList.add('active');
+    }
+    
+    // Reset subtabs
+    if(id === 'users') showUserSubTab('list');
+    if(id === 'products') showProdSubTab('gearboxes');
+    if(id === 'hero') renderFeatures();
+    if(id === 'partners') renderPartners();
+}
+
+function showProdSubTab(cat) {
+    document.querySelectorAll('.prod-subtab-btn').forEach(b => {
+        b.classList.remove('border-blue-500', 'text-blue-400');
+        b.classList.add('border-transparent', 'text-slate-400');
+    });
+    document.querySelectorAll('.prod-subtab-content').forEach(c => c.classList.add('hidden'));
+
+    document.getElementById('btn-prod-' + cat).classList.add('border-blue-500', 'text-blue-400');
+    document.getElementById('btn-prod-' + cat).classList.remove('border-transparent', 'text-slate-400');
+    document.getElementById('prod-subtab-' + cat).classList.remove('hidden');
+
+    // Render corresponding category
+    if(cat === 'gearboxes') renderGearboxConfig();
+    if(cat === 'motors') showMotorSubTab('overview');
+    if(cat === 'valves') showValveSubTab('overview');
+    if(cat === 'pumps') renderPumpsConfig();
+    if(cat === 'crushers') renderCrushersConfig();
+    if(cat === 'electrical') renderElectricalConfig();
+    if(cat === 'manipulators') showManipSubTab('systems');
+}
+
+function showUserSubTab(subId) {
+    // Hide all subtab contents
+    document.querySelectorAll('.user-subtab-content').forEach(c => c.classList.add('hidden'));
+    // Show target subtab
+    document.getElementById('subtab-users-' + subId).classList.remove('hidden');
+    
+    // Update button styles
+    document.querySelectorAll('.user-subtab-btn').forEach(b => {
+        b.classList.remove('border-blue-500', 'text-blue-400', 'font-bold');
+        b.classList.add('border-transparent', 'text-slate-400');
+    });
+    const activeBtn = document.getElementById('btn-subtab-' + subId);
+    activeBtn.classList.add('border-blue-500', 'text-blue-400', 'font-bold');
+    activeBtn.classList.remove('border-transparent', 'text-slate-400');
+    
+    // Hide/Show "Add User" button
+    const actionBtns = document.getElementById('user-actions-btns');
+    if(subId === 'perms') actionBtns.classList.add('invisible');
+    else actionBtns.classList.remove('invisible');
+}
+
+// ── KPI ──
+function updateKPI(){
+    document.getElementById('kpi-users').textContent=users.length;
+    document.getElementById('kpi-admins').textContent=users.filter(u=>u.role==='Admin').length;
+    document.getElementById('kpi-sections').textContent=sections.length;
+    document.getElementById('kpi-products').textContent=sections.reduce((s,sec)=>s+sec.products.length,0);
+}
+
+// ── ACTIVITY LOG ──
+function renderActivity(){
+    document.getElementById('activity-log').innerHTML=activityLog.map(a=>`<tr><td class="text-xs text-slate-400">${a.time}</td><td class="font-semibold text-sm">${a.user}</td><td><span class="badge ${a.action==='Created'?'badge-manager':a.action==='Updated'?'badge-editor':'badge-viewer'}">${a.action}</span></td><td class="text-sm">${a.detail}</td></tr>`).join('');
+}
+
+// ── USERS ──
+function getInitials(n){return n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);}
+function roleClass(r){return 'badge-'+r.toLowerCase();}
+const avatarColors=['#3b82f6','#8b5cf6','#ec4899','#f59e0b','#22c55e','#06b6d4'];
+
+function renderUsers(){
+    const q=(document.getElementById('user-search')?.value||'').toLowerCase();
+    const filtered=users.filter(u=>u.name.toLowerCase().includes(q)||u.email.toLowerCase().includes(q));
+    document.getElementById('user-table').innerHTML=filtered.map(u=>`<tr>
+        <td><div class="avatar" style="background:${avatarColors[u.id%6]}">${getInitials(u.name)}</div></td>
+        <td class="font-semibold text-sm">${u.name}</td>
+        <td class="text-sm text-slate-400">${u.email}</td>
+        <td><span class="badge ${roleClass(u.role)}">${u.role}</span></td>
+        <td><span class="status-dot" style="background:${u.status==='Active'?'#22c55e':'#64748b'}"></span> <span class="text-xs">${u.status}</span></td>
+        <td>
+            <button class="btn-sm bg-blue-600/20 text-blue-400 mr-1" onclick="editUser(${u.id})"><i class="fas fa-pen"></i></button>
+            <button class="btn-sm bg-red-600/20 text-red-400" onclick="deleteUser(${u.id})"><i class="fas fa-trash"></i></button>
+        </td>
+    </tr>`).join('');
+}
+
+function openUserModal(){ document.getElementById('user-modal-title').textContent='Add User'; document.getElementById('edit-user-id').value=''; ['u-name','u-email'].forEach(id=>document.getElementById(id).value=''); document.getElementById('user-modal').classList.add('show'); }
+function editUser(id){ const u=users.find(x=>x.id===id); if(!u)return; document.getElementById('user-modal-title').textContent='Edit User'; document.getElementById('edit-user-id').value=id; document.getElementById('u-name').value=u.name; document.getElementById('u-email').value=u.email; document.getElementById('u-role').value=u.role; document.getElementById('u-status').value=u.status; document.getElementById('user-modal').classList.add('show'); }
+function saveUser(){
+    const id=document.getElementById('edit-user-id').value;
+    const name=document.getElementById('u-name').value.trim();
+    const email=document.getElementById('u-email').value.trim();
+    if(!name||!email)return;
+    const role=document.getElementById('u-role').value;
+    const status=document.getElementById('u-status').value;
+    if(id){ const u=users.find(x=>x.id==id); u.name=name; u.email=email; u.role=role; u.status=status; logAction('Updated','Edited user '+name); }
+    else{ users.push({id:nextUserId++,name,email,role,status}); logAction('Created','Added user '+name); }
+    closeModal('user-modal'); renderUsers(); updateKPI();
+}
+function deleteUser(id){ const u=users.find(x=>x.id===id); if(confirm('Delete '+u.name+'?')){ users=users.filter(x=>x.id!==id); logAction('Deleted','Removed user '+u.name); renderUsers(); updateKPI(); }}
+
+// ── PERMISSIONS ──
+function renderPermissions(){
+    document.getElementById('perm-table').innerHTML=permissions.map(p=>`<tr>
+        <td class="font-semibold text-sm">${p[0]}</td>
+        ${[1,2,3,4].map(i=>`<td class="text-center text-lg ${p[i]==='<i class="fas fa-check text-green-500"></i>'?'perm-check':'perm-x'}">${p[i]}</td>`).join('')}
+    </tr>`).join('');
+}
+
+// ── SECTIONS ──
+function renderSections(){
+    document.getElementById('section-grid').innerHTML=sections.map(s=>`
+    <div class="section-card">
+        <div class="section-header" style="border-left:4px solid ${s.color}">
+            ${s.image ? `<img src="${s.image}" class="w-10 h-10 rounded object-cover">` : `<span class="text-2xl">${s.icon}</span>`}
+            <div class="flex-1">
+                <div class="flex justify-between items-center">
+                    <div class="font-bold">${s.name}</div>
+                    <button class="text-red-500 hover:text-red-400 text-[10px]" onclick="deleteSection(${s.id})"><i class="fas fa-trash"></i></button>
+                </div>
+                <div class="text-xs text-slate-400">${s.desc}</div>
+            </div>
+            <span class="text-xs text-slate-500">${s.products.length} items</span>
+        </div>
+        ${s.products.map(p=>`<div class="product-row">
+            <div class="flex items-center gap-3">
+                <span class="badge badge-manager">${p.type}</span>
+                <span class="text-sm">${p.name}</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="text-xs text-slate-500">${p.partNo}</span>
+                <span class="del-btn" onclick="deleteProduct(${s.id},${p.id})"><i class="fas fa-times"></i></span>
+            </div>
+        </div>`).join('')}
+        <div class="p-3" style="border-top:1px solid var(--border)">
+            <button class="btn-sm w-full" style="background:var(--bg-body);color:var(--text-secondary)" onclick="openProductModal(${s.id})"><i class="fas fa-plus mr-1"></i>Add Product</button>
+        </div>
+    </div>`).join('');
+}
+
+function openSectionModal(){ document.getElementById('section-modal').classList.add('show'); }
+function addSection(){
+    const name=document.getElementById('s-name').value.trim();
+    if(!name)return;
+    sections.push({
+        id:nextSectionId++,
+        name,
+        icon:document.getElementById('s-icon').value||'<i class="fas fa-box"></i>',
+        color:document.getElementById('s-color').value,
+        desc:document.getElementById('s-desc').value,
+        image:document.getElementById('s-image').value,
+        products:[]
+    });
+    logAction('Created','Added section '+name);
+    closeModal('section-modal'); renderSections(); updateKPI();
+    ['s-name','s-icon','s-desc','s-image'].forEach(id=>document.getElementById(id).value='');
+}
+
+function deleteSection(id) {
+    const s = sections.find(x => x.id === id);
+    if(confirm('Delete section "' + s.name + '" and all its products?')) {
+        sections = sections.filter(x => x.id !== id);
+        logAction('Deleted', 'Removed section ' + s.name);
+        renderSections(); updateKPI();
+    }
+}
+function openProductModal(sid){ document.getElementById('p-section-id').value=sid; document.getElementById('product-modal').classList.add('show'); }
+function addProduct(){
+    const sid=+document.getElementById('p-section-id').value;
+    const name=document.getElementById('p-name').value.trim();
+    if(!name)return;
+    const sec=sections.find(s=>s.id===sid);
+    sec.products.push({id:nextProductId++,name,type:document.getElementById('p-type').value||'General',partNo:document.getElementById('p-partno').value||'ARG-000'});
+    logAction('Created','Added product '+name+' to '+sec.name);
+    closeModal('product-modal'); renderSections(); updateKPI();
+    ['p-name','p-type','p-partno'].forEach(id=>document.getElementById(id).value='');
+}
+function deleteProduct(sid,pid){
+    const sec=sections.find(s=>s.id===sid);
+    const prod=sec.products.find(p=>p.id===pid);
+    if(confirm('Delete product "' + prod.name + '" from ' + sec.name + '?')) {
+        sec.products=sec.products.filter(p=>p.id!==pid);
+        logAction('Deleted','Removed '+prod.name+' from '+sec.name);
+        renderSections(); updateKPI();
+    }
+}
+
+// ── STATS BOXES ──
+function renderStatsConfig() {
+    const grid = document.getElementById('stats-config-grid');
+    grid.innerHTML = statsBoxes.sort((a,b) => a.order - b.order).map(s => `
+        <div class="section-card p-5 border-t-4" style="border-top-color: ${s.accentColor}">
+            <div class="flex justify-between items-start mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white" style="background: ${s.accentColor}">
+                        <i class="${s.icon}"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold">${s.title}</div>
+                        <div class="text-xs text-slate-400">${s.value === 'auto' ? 'Auto-calculating' : 'Manual: ' + s.value}</div>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button class="text-blue-400 hover:text-blue-300" onclick="editStatBox(${s.id})"><i class="fas fa-pen"></i></button>
+                    <button class="text-red-400 hover:text-red-300" onclick="deleteStatBox(${s.id})"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>
+            <div class="text-xs text-slate-500 mb-4 line-clamp-1">${s.description || 'No description'}</div>
+            <div class="flex items-center justify-between">
+                <span class="badge ${s.highlighted ? 'badge-admin' : 'badge-viewer'}">${s.highlighted ? 'Highlighted' : 'Standard'}</span>
+                <div class="flex gap-1">
+                    <button class="btn-sm bg-slate-800" onclick="moveStat(${s.id}, -1)"><i class="fas fa-chevron-left"></i></button>
+                    <button class="btn-sm bg-slate-800" onclick="moveStat(${s.id}, 1)"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function openStatModal() {
+    document.getElementById('edit-stat-id').value = '';
+    document.getElementById('st-title').value = '';
+    document.getElementById('st-desc').value = '';
+    document.getElementById('st-value-type').value = 'auto';
+    document.getElementById('st-value').value = '';
+    document.getElementById('st-icon').value = 'fas fa-chart-line';
+    document.getElementById('st-color').value = '#3b82f6';
+    document.getElementById('st-highlighted').checked = false;
+    document.getElementById('stat-modal').classList.add('show');
+}
+
+function editStatBox(id) {
+    const s = statsBoxes.find(x => x.id === id);
+    if(!s) return;
+    document.getElementById('edit-stat-id').value = id;
+    document.getElementById('st-title').value = s.title;
+    document.getElementById('st-desc').value = s.description;
+    document.getElementById('st-value-type').value = s.value === 'auto' ? 'auto' : 'manual';
+    document.getElementById('st-value').value = s.value === 'auto' ? '' : s.value;
+    document.getElementById('st-icon').value = s.icon;
+    document.getElementById('st-color').value = s.accentColor;
+    document.getElementById('st-highlighted').checked = s.highlighted;
+    document.getElementById('stat-modal').classList.add('show');
+}
+
+function saveStatBox() {
+    const id = document.getElementById('edit-stat-id').value;
+    const title = document.getElementById('st-title').value.trim();
+    if(!title) return;
+
+    const box = {
+        id: id ? parseInt(id) : getNextStatsId(statsBoxes),
+        title: title,
+        description: document.getElementById('st-desc').value,
+        value: document.getElementById('st-value-type').value === 'auto' ? 'auto' : document.getElementById('st-value').value,
+        icon: document.getElementById('st-icon').value || 'fas fa-chart-line',
+        accentColor: document.getElementById('st-color').value,
+        highlighted: document.getElementById('st-highlighted').checked,
+        visible: true,
+        order: id ? statsBoxes.find(x => x.id == id).order : statsBoxes.length + 1
+    };
+
+    if(id) {
+        const idx = statsBoxes.findIndex(x => x.id == id);
+        statsBoxes[idx] = box;
+        logAction('Updated', 'Edited stat box: ' + title);
+    } else {
+        statsBoxes.push(box);
+        logAction('Created', 'Added stat box: ' + title);
+    }
+
+    saveStatsConfig(statsBoxes);
+    renderStatsConfig();
+    closeModal('stat-modal');
+}
+
+function deleteStatBox(id) {
+    if(confirm('Delete this stats box?')) {
+        statsBoxes = statsBoxes.filter(x => x.id !== id);
+        saveStatsConfig(statsBoxes);
+        renderStatsConfig();
+        logAction('Deleted', 'Removed a stat box');
+    }
+}
+
+function moveStat(id, dir) {
+    const idx = statsBoxes.findIndex(x => x.id === id);
+    if(idx === -1) return;
+    const newIdx = idx + dir;
+    if(newIdx < 0 || newIdx >= statsBoxes.length) return;
+    
+    // Swap orders
+    const temp = statsBoxes[idx].order;
+    statsBoxes[idx].order = statsBoxes[newIdx].order;
+    statsBoxes[newIdx].order = temp;
+    
+    saveStatsConfig(statsBoxes);
+    renderStatsConfig();
+}
+
+// ── VALVE CATALOG ──
+function renderCatalogConfig() {
+    const grid = document.getElementById('catalog-config-grid');
+    const filteredValves = catalogActiveFilter === 'all' ? valves : valves.filter(v => v.category === catalogActiveFilter);
+    
+    grid.innerHTML = filteredValves.sort((a,b) => a.order - b.order).map(v => `
+        <div class="section-card overflow-hidden">
+            <div class="h-32 bg-slate-800 relative">
+                ${v.image ? `<img src="${v.image}" class="w-full h-full object-cover opacity-50" onerror="this.src='https://via.placeholder.com/400x200?text=No+Image'">` : ''}
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center text-white text-xl">
+                        <i class="${v.icon}"></i>
+                    </div>
+                </div>
+                ${v.hiddenCode ? `<div class="absolute top-2 left-2 bg-black/60 text-[9px] px-1.5 py-0.5 rounded text-slate-300 font-mono" title="Hidden Code">${v.hiddenCode}</div>` : ''}
+            </div>
+            <div class="p-4">
+                <div class="flex justify-between items-start mb-2">
+                    <div>
+                        <div class="font-bold">${v.name}</div>
+                        <span class="badge ${v.category === 'pneumatic' ? 'badge-editor' : 'badge-manager'}">${v.category}</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="text-blue-400 hover:text-blue-300" onclick="editValve(${v.id})"><i class="fas fa-pen"></i></button>
+                        <button class="text-red-400 hover:text-red-300" onclick="deleteValve(${v.id})"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+                <div class="text-xs text-slate-500 mb-4 line-clamp-2">${v.description}</div>
+                <div class="flex gap-1 justify-end">
+                    <button class="btn-sm bg-slate-800" onclick="moveValve(${v.id}, -1)"><i class="fas fa-chevron-left"></i></button>
+                    <button class="btn-sm bg-slate-800" onclick="moveValve(${v.id}, 1)"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function filterCatalog(category) {
+    catalogActiveFilter = category;
+    document.querySelectorAll('.catalog-filter').forEach(btn => {
+        btn.classList.remove('active', 'bg-blue-600/20', 'text-blue-400');
+        btn.classList.add('bg-slate-800', 'text-slate-400');
+        if(btn.innerText.toLowerCase() === category.toLowerCase()) {
+            btn.classList.add('active', 'bg-blue-600/20', 'text-blue-400');
+            btn.classList.remove('bg-slate-800', 'text-slate-400');
+        }
+    });
+    renderCatalogConfig();
+}
+
+function openValveModal() {
+    document.getElementById('edit-valve-id').value = '';
+    document.getElementById('v-name').value = '';
+    document.getElementById('v-category').value = 'pneumatic';
+    document.getElementById('v-desc').value = '';
+    document.getElementById('v-image').value = '';
+    document.getElementById('v-icon').value = 'fas fa-sync';
+    document.getElementById('v-hidden').value = '';
+    document.getElementById('valve-modal').classList.add('show');
+}
+
+function editValve(id) {
+    const v = valves.find(x => x.id === id);
+    if(!v) return;
+    document.getElementById('edit-valve-id').value = id;
+    document.getElementById('v-name').value = v.name;
+    document.getElementById('v-category').value = v.category;
+    document.getElementById('v-desc').value = v.description;
+    document.getElementById('v-image').value = v.image || '';
+    document.getElementById('v-icon').value = v.icon || 'fas fa-sync';
+    document.getElementById('v-hidden').value = v.hiddenCode || '';
+    document.getElementById('valve-modal').classList.add('show');
+}
+
+function saveValve() {
+    const id = document.getElementById('edit-valve-id').value;
+    const name = document.getElementById('v-name').value.trim();
+    if(!name) return;
+
+    const valve = {
+        id: id ? parseInt(id) : getNextValveId(valves),
+        name: name,
+        category: document.getElementById('v-category').value,
+        description: document.getElementById('v-desc').value.trim(),
+        image: document.getElementById('v-image').value.trim(),
+        icon: document.getElementById('v-icon').value || 'fas fa-sync',
+        hiddenCode: document.getElementById('v-hidden').value.trim(),
+        order: id ? valves.find(x => x.id == id).order : (valves.length > 0 ? Math.max(...valves.map(v => v.order)) + 1 : 1)
+    };
+
+    if(id) {
+        const idx = valves.findIndex(x => x.id == id);
+        valves[idx] = valve;
+        logAction('Updated', 'Edited valve: ' + name);
+    } else {
+        valves.push(valve);
+        logAction('Created', 'Added valve: ' + name);
+    }
+
+    saveValvesConfig(valves);
+    renderCatalogConfig();
+    closeModal('valve-modal');
+}
+
+function deleteValve(id) {
+    if(confirm('Delete this valve from catalog?')) {
+        valves = valves.filter(x => x.id !== id);
+        saveValvesConfig(valves);
+        renderCatalogConfig();
+        logAction('Deleted', 'Removed a valve from catalog');
+    }
+}
+
+function moveValve(id, dir) {
+    const idx = valves.findIndex(x => x.id === id);
+    if(idx === -1) return;
+    const newIdx = idx + dir;
+    if(newIdx < 0 || newIdx >= valves.length) return;
+    
+    const temp = valves[idx].order;
+    valves[idx].order = valves[newIdx].order;
+    valves[newIdx].order = temp;
+    
+    saveValvesConfig(valves);
+    renderCatalogConfig();
+}
+
+// ── PRODUCT RANGE ──
+function renderRangeConfig() {
+    const grid = document.getElementById('range-config-grid');
+    grid.innerHTML = range.sort((a,b) => a.order - b.order).map(r => `
+        <div class="section-card overflow-hidden">
+            <div class="h-24 bg-slate-800 relative">
+                <img src="${r.image}" class="w-full h-full object-cover opacity-40">
+                <div class="absolute inset-0 flex items-center p-4 gap-3">
+                    <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white" style="background:${r.iconColor}">
+                        <i class="${r.icon}"></i>
+                    </div>
+                    <div class="font-bold text-white text-sm shadow-black">${r.title}</div>
+                </div>
+            </div>
+            <div class="p-4">
+                <div class="flex justify-between items-start mb-2">
+                    <div>
+                        <div class="font-bold">${r.title}</div>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="text-[10px] uppercase font-bold tracking-wider ${r.visible ? 'text-green-400' : 'text-slate-500'}">
+                                ${r.visible ? 'Visible' : 'Hidden'}
+                            </span>
+                            <button onclick="toggleRangeVisibility(${r.id})" class="text-xs hover:underline text-blue-400">
+                                ${r.visible ? 'Hide' : 'Show'}
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex gap-1">
+                        <button class="btn-sm bg-slate-800" onclick="moveRange(${r.id}, -1)"><i class="fas fa-chevron-left"></i></button>
+                        <button class="btn-sm bg-slate-800" onclick="moveRange(${r.id}, 1)"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                <div class="text-xs text-slate-500 mb-4 line-clamp-1">${r.desc}</div>
+                <div class="flex justify-end gap-2">
+                    <button class="text-blue-400 hover:text-blue-300" onclick="editRange(${r.id})"><i class="fas fa-pen"></i></button>
+                    <button class="text-red-400 hover:text-red-300" onclick="deleteRange(${r.id})"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function openRangeModal() {
+    document.getElementById('edit-range-id').value = '';
+    document.getElementById('r-title').value = '';
+    document.getElementById('r-desc').value = '';
+    document.getElementById('r-icon').value = 'fas fa-cog';
+    document.getElementById('r-color').value = '#3b82f6';
+    document.getElementById('r-image').value = '';
+    document.getElementById('r-label').value = 'Types:';
+    document.getElementById('r-link').value = '#';
+    document.getElementById('r-types').value = '';
+    document.getElementById('r-visible').checked = true;
+    document.getElementById('range-modal').classList.add('show');
+}
+
+function editRange(id) {
+    const r = range.find(x => x.id === id);
+    if(!r) return;
+    document.getElementById('edit-range-id').value = id;
+    document.getElementById('r-title').value = r.title;
+    document.getElementById('r-desc').value = r.desc;
+    document.getElementById('r-icon').value = r.icon;
+    document.getElementById('r-color').value = r.iconColor;
+    document.getElementById('r-image').value = r.image;
+    document.getElementById('r-label').value = r.typesLabel;
+    document.getElementById('r-link').value = r.link;
+    document.getElementById('r-types').value = r.typesList;
+    document.getElementById('r-visible').checked = r.visible !== false;
+    document.getElementById('range-modal').classList.add('show');
+}
+
+function saveRange() {
+    const id = document.getElementById('edit-range-id').value;
+    const title = document.getElementById('r-title').value.trim();
+    if(!title) return;
+
+    const card = {
+        id: id ? parseInt(id) : getNextRangeId(range),
+        title: title,
+        desc: document.getElementById('r-desc').value,
+        icon: document.getElementById('r-icon').value || 'fas fa-cog',
+        iconColor: document.getElementById('r-color').value,
+        image: document.getElementById('r-image').value,
+        typesLabel: document.getElementById('r-label').value || 'Types:',
+        link: document.getElementById('r-link').value || '#',
+        typesList: document.getElementById('r-types').value,
+        visible: document.getElementById('r-visible').checked,
+        order: id ? range.find(x => x.id == id).order : (range.length > 0 ? Math.max(...range.map(r => r.order)) + 1 : 1)
+    };
+
+    if(id) {
+        const idx = range.findIndex(x => x.id == id);
+        range[idx] = card;
+        logAction('Updated', 'Edited range card: ' + title);
+    } else {
+        range.push(card);
+        logAction('Created', 'Added range card: ' + title);
+    }
+
+    saveRangeConfig(range);
+    renderRangeConfig();
+    closeModal('range-modal');
+}
+
+function toggleRangeVisibility(id) {
+    const r = range.find(x => x.id === id);
+    if(r) {
+        r.visible = !r.visible;
+        saveRangeConfig(range);
+        renderRangeConfig();
+    }
+}
+
+function deleteRange(id) {
+    if(confirm('Delete this product range card?')) {
+        range = range.filter(x => x.id !== id);
+        saveRangeConfig(range);
+        renderRangeConfig();
+        logAction('Deleted', 'Removed a range card');
+    }
+}
+
+function moveRange(id, dir) {
+    const idx = range.findIndex(x => x.id === id);
+    if(idx === -1) return;
+    const newIdx = idx + dir;
+    if(newIdx < 0 || newIdx >= range.length) return;
+    
+    const temp = range[idx].order;
+    range[idx].order = range[newIdx].order;
+    range[newIdx].order = temp;
+    
+    saveRangeConfig(range);
+    renderRangeConfig();
+}
+
+// ── GEARBOX MANAGEMENT ──
+function renderGearboxConfig() {
+    const grid = document.getElementById('gearbox-config-grid');
+    grid.innerHTML = gearboxes.sort((a,b) => a.order - b.order).map(g => `
+        <div class="section-card overflow-hidden">
+            ${g.image ? `<div class="h-32 bg-slate-800"><img src="${g.image}" class="w-full h-full object-cover"></div>` : ''}
+            <div class="p-5">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-blue-600/20 text-blue-400 flex items-center justify-center">
+                            <i class="${g.icon}"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold">${g.title}</div>
+                            <div class="text-[10px] text-blue-500 font-bold uppercase tracking-widest">${g.tags}</div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="text-blue-400" onclick="editGearbox(${g.id})"><i class="fas fa-pen"></i></button>
+                        <button class="text-red-400" onclick="deleteGearbox(${g.id})"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+                <div class="text-xs text-slate-500 mb-4 line-clamp-2">${g.desc}</div>
+                <div class="flex gap-1 justify-end">
+                    <button class="btn-sm bg-slate-800" onclick="moveGearbox(${g.id}, -1)"><i class="fas fa-chevron-left"></i></button>
+                    <button class="btn-sm bg-slate-800" onclick="moveGearbox(${g.id}, 1)"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function openGearboxModal() {
+    document.getElementById('edit-gearbox-id').value = '';
+    document.getElementById('gb-title').value = '';
+    document.getElementById('gb-desc').value = '';
+    document.getElementById('gb-icon').value = 'fas fa-cog';
+    document.getElementById('gb-tags').value = '';
+    document.getElementById('gb-image').value = '';
+    document.getElementById('gearbox-modal').classList.add('show');
+}
+
+function editGearbox(id) {
+    const g = gearboxes.find(x => x.id === id);
+    if(!g) return;
+    document.getElementById('edit-gearbox-id').value = id;
+    document.getElementById('gb-title').value = g.title;
+    document.getElementById('gb-desc').value = g.desc;
+    document.getElementById('gb-icon').value = g.icon;
+    document.getElementById('gb-tags').value = g.tags;
+    document.getElementById('gb-image').value = g.image || '';
+    document.getElementById('gearbox-modal').classList.add('show');
+}
+
+function saveGearbox() {
+    const id = document.getElementById('edit-gearbox-id').value;
+    const title = document.getElementById('gb-title').value.trim();
+    if(!title) return;
+
+    const gb = {
+        id: id ? parseInt(id) : Date.now(),
+        title: title,
+        desc: document.getElementById('gb-desc').value.trim(),
+        icon: document.getElementById('gb-icon').value || 'fas fa-cog',
+        tags: document.getElementById('gb-tags').value.trim(),
+        image: document.getElementById('gb-image').value.trim(),
+        order: id ? gearboxes.find(x => x.id == id).order : (gearboxes.length > 0 ? Math.max(...gearboxes.map(x => x.order)) + 1 : 1)
+    };
+
+    if(id) {
+        const idx = gearboxes.findIndex(x => x.id == id);
+        gearboxes[idx] = gb;
+        logAction('Updated', 'Edited gearbox: ' + title);
+    } else {
+        gearboxes.push(gb);
+        logAction('Created', 'Added gearbox: ' + title);
+    }
+
+    saveGearboxesConfig(gearboxes);
+    renderGearboxConfig();
+    closeModal('gearbox-modal');
+}
+
+function deleteGearbox(id) {
+    if(confirm('Delete this gearbox product?')) {
+        gearboxes = gearboxes.filter(x => x.id !== id);
+        saveGearboxesConfig(gearboxes);
+        renderGearboxConfig();
+        logAction('Deleted', 'Removed a gearbox product');
+    }
+}
+
+function moveGearbox(id, dir) {
+    const idx = gearboxes.findIndex(x => x.id === id);
+    if(idx === -1) return;
+    const newIdx = idx + dir;
+    if(newIdx < 0 || newIdx >= gearboxes.length) return;
+    
+    const temp = gearboxes[idx].order;
+    gearboxes[idx].order = gearboxes[newIdx].order;
+    gearboxes[newIdx].order = temp;
+    
+    saveGearboxesConfig(gearboxes);
+    renderGearboxConfig();
+}
+
+// ── MOTORS MANAGEMENT ──
+function showMotorSubTab(subId) {
+    document.querySelectorAll('.motor-subtab-content').forEach(c => c.classList.add('hidden'));
+    document.getElementById('subtab-motor-' + subId).classList.remove('hidden');
+    document.querySelectorAll('.motor-subtab-btn').forEach(b => {
+        b.classList.remove('border-blue-500', 'text-blue-400', 'font-bold');
+        b.classList.add('border-transparent', 'text-slate-400');
+    });
+    const btn = document.getElementById('btn-motor-' + subId);
+    btn.classList.add('border-blue-500', 'text-blue-400', 'font-bold');
+    btn.classList.remove('border-transparent', 'text-slate-400');
+}
+
+function renderMotorOverview() {
+    const grid = document.getElementById('motor-overview-grid');
+    grid.innerHTML = motorsOverview.sort((a,b) => a.order - b.order).map(m => `
+        <div class="section-card overflow-hidden">
+            ${m.image ? `<div class="h-32 bg-slate-800"><img src="${m.image}" class="w-full h-full object-cover"></div>` : ''}
+            <div class="p-5">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-blue-600/20 text-blue-400 flex items-center justify-center"><i class="${m.icon}"></i></div>
+                        <div><div class="font-bold">${m.title}</div><div class="text-[10px] text-blue-500 font-bold uppercase tracking-widest">${m.tags}</div></div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="text-blue-400" onclick="editMotorOverview(${m.id})"><i class="fas fa-pen"></i></button>
+                        <button class="text-red-400" onclick="deleteMotorOverview(${m.id})"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+                <div class="text-xs text-slate-500 mb-4 line-clamp-2">${m.desc}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderMotorTech() {
+    const table = document.getElementById('motor-tech-table');
+    table.innerHTML = motorsTech.sort((a,b) => a.order - b.order).map(m => `
+        <tr>
+            <td class="font-bold text-sm">${m.model}</td>
+            <td class="text-sm">${m.power}</td>
+            <td class="text-sm">${m.speed}</td>
+            <td class="text-sm">${m.frame}</td>
+            <td><span class="badge badge-manager">${m.efficiency}</span></td>
+            <td>
+                <button class="btn-sm bg-blue-600/20 text-blue-400 mr-1" onclick="editMotorTech(${m.id})"><i class="fas fa-pen"></i></button>
+                <button class="btn-sm bg-red-600/20 text-red-400" onclick="deleteMotorTech(${m.id})"><i class="fas fa-trash"></i></button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function openMotorModal() {
+    const isTech = !document.getElementById('subtab-motor-tech').classList.contains('hidden');
+    if(isTech) {
+        document.getElementById('mt-modal-title').textContent = 'Add Motor Specification';
+        document.getElementById('edit-mt-id').value = '';
+        ['mt-model','mt-power','mt-speed','mt-frame','mt-efficiency','mt-apps'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('motor-tech-modal').classList.add('show');
+    } else {
+        document.getElementById('mo-modal-title').textContent = 'Add Motor Card';
+        document.getElementById('edit-mo-id').value = '';
+        ['mo-title','mo-desc','mo-icon','mo-tags','mo-image'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('motor-overview-modal').classList.add('show');
+    }
+}
+
+function editMotorOverview(id) {
+    const m = motorsOverview.find(x => x.id === id);
+    document.getElementById('edit-mo-id').value = id;
+    document.getElementById('mo-title').value = m.title;
+    document.getElementById('mo-desc').value = m.desc;
+    document.getElementById('mo-icon').value = m.icon;
+    document.getElementById('mo-tags').value = m.tags;
+    document.getElementById('mo-image').value = m.image || '';
+    document.getElementById('motor-overview-modal').classList.add('show');
+}
+
+function saveMotorOverview() {
+    const id = document.getElementById('edit-mo-id').value;
+    const title = document.getElementById('mo-title').value.trim();
+    if(!title) return;
+    const item = {
+        id: id ? parseInt(id) : Date.now(),
+        title: title,
+        desc: document.getElementById('mo-desc').value.trim(),
+        icon: document.getElementById('mo-icon').value || 'fas fa-bolt',
+        tags: document.getElementById('mo-tags').value.trim(),
+        image: document.getElementById('mo-image').value.trim(),
+        order: id ? motorsOverview.find(x => x.id == id).order : (motorsOverview.length + 1)
+    };
+    if(id) { const idx = motorsOverview.findIndex(x => x.id == id); motorsOverview[idx] = item; }
+    else motorsOverview.push(item);
+    saveMotorsOverviewConfig(motorsOverview);
+    renderMotorOverview();
+    closeModal('motor-overview-modal');
+}
+
+function deleteMotorOverview(id) { if(confirm('Delete this card?')) { motorsOverview = motorsOverview.filter(x => x.id != id); saveMotorsOverviewConfig(motorsOverview); renderMotorOverview(); } }
+
+function editMotorTech(id) {
+    const m = motorsTech.find(x => x.id === id);
+    document.getElementById('edit-mt-id').value = id;
+    document.getElementById('mt-model').value = m.model;
+    document.getElementById('mt-power').value = m.power;
+    document.getElementById('mt-speed').value = m.speed;
+    document.getElementById('mt-frame').value = m.frame;
+    document.getElementById('mt-efficiency').value = m.efficiency;
+    document.getElementById('mt-apps').value = m.apps;
+    document.getElementById('motor-tech-modal').classList.add('show');
+}
+
+function saveMotorTech() {
+    const id = document.getElementById('edit-mt-id').value;
+    const item = {
+        id: id ? parseInt(id) : Date.now(),
+        model: document.getElementById('mt-model').value,
+        power: document.getElementById('mt-power').value,
+        speed: document.getElementById('mt-speed').value,
+        frame: document.getElementById('mt-frame').value,
+        efficiency: document.getElementById('mt-efficiency').value,
+        apps: document.getElementById('mt-apps').value,
+        order: id ? motorsTech.find(x => x.id == id).order : (motorsTech.length + 1)
+    };
+    if(id) { const idx = motorsTech.findIndex(x => x.id == id); motorsTech[idx] = item; }
+    else motorsTech.push(item);
+    saveMotorsTechConfig(motorsTech);
+    renderMotorTech();
+    closeModal('motor-tech-modal');
+}
+
+function deleteMotorTech(id) { if(confirm('Delete this spec?')) { motorsTech = motorsTech.filter(x => x.id != id); saveMotorsTechConfig(motorsTech); renderMotorTech(); } }
+
+// ── VALVES MANAGEMENT ──
+function showValveSubTab(subId) {
+    document.querySelectorAll('.valve-subtab-content').forEach(c => c.classList.add('hidden'));
+    document.getElementById('subtab-valve-' + subId).classList.remove('hidden');
+    document.querySelectorAll('.valve-subtab-btn').forEach(b => {
+        b.classList.remove('border-blue-500', 'text-blue-400', 'font-bold');
+        b.classList.add('border-transparent', 'text-slate-400');
+    });
+    const btn = document.getElementById('btn-valve-' + subId);
+    btn.classList.add('border-blue-500', 'text-blue-400', 'font-bold');
+    btn.classList.remove('border-transparent', 'text-slate-400');
+}
+
+function renderValvesOverview() {
+    const grid = document.getElementById('valve-overview-grid');
+    grid.innerHTML = valvesOverview.sort((a,b) => a.order - b.order).map(v => `
+        <div class="section-card overflow-hidden">
+            ${v.image ? `<div class="h-32 bg-slate-800"><img src="${v.image}" class="w-full h-full object-cover"></div>` : ''}
+            <div class="p-5">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-emerald-600/20 text-emerald-400 flex items-center justify-center"><i class="${v.icon}"></i></div>
+                        <div><div class="font-bold">${v.title}</div><div class="text-[10px] text-emerald-500 font-bold uppercase tracking-widest">${v.tags}</div></div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="text-blue-400" onclick="editValveOverview(${v.id})"><i class="fas fa-pen"></i></button>
+                        <button class="text-red-400" onclick="deleteValveOverview(${v.id})"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+                <div class="text-xs text-slate-500 mb-4 line-clamp-2">${v.desc}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderValvesTech() {
+    const grid = document.getElementById('valve-tech-grid');
+    grid.innerHTML = valvesTech.sort((a,b) => a.order - b.order).map(v => `
+        <div class="section-card overflow-hidden">
+            ${v.image ? `<div class="h-24 bg-slate-800"><img src="${v.image}" class="w-full h-full object-cover"></div>` : ''}
+            <div class="p-4">
+                <div class="flex justify-between items-start mb-2">
+                    <div>
+                        <div class="font-bold text-sm">${v.name}</div>
+                        <span class="badge ${v.category === 'Pneumatic' ? 'badge-editor' : 'badge-manager'}">${v.category}</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="text-blue-400 text-xs" onclick="editValveTech(${v.id})"><i class="fas fa-pen"></i></button>
+                        <button class="text-red-400 text-xs" onclick="deleteValveTech(${v.id})"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+                <div class="text-[10px] text-slate-500 mb-2 line-clamp-1">${v.desc}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function openValveManageModal() {
+    const isTech = !document.getElementById('subtab-valve-tech').classList.contains('hidden');
+    if(isTech) {
+        document.getElementById('vt-modal-title').textContent = 'Add Valve Tech Data';
+        document.getElementById('edit-vt-id').value = '';
+        ['vt-name','vt-tag','vt-desc','vt-image','vt-ports','vt-pressure','vt-actuation','vt-material'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('valve-tech-modal').classList.add('show');
+    } else {
+        document.getElementById('vo-modal-title').textContent = 'Add Valve Card';
+        document.getElementById('edit-vo-id').value = '';
+        ['vo-title','vo-desc','vo-icon','vo-tags','vo-image'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('valve-overview-modal').classList.add('show');
+    }
+}
+
+function editValveOverview(id) {
+    const v = valvesOverview.find(x => x.id === id);
+    document.getElementById('edit-vo-id').value = id;
+    document.getElementById('vo-title').value = v.title;
+    document.getElementById('vo-desc').value = v.desc;
+    document.getElementById('vo-icon').value = v.icon;
+    document.getElementById('vo-tags').value = v.tags;
+    document.getElementById('vo-image').value = v.image || '';
+    document.getElementById('valve-overview-modal').classList.add('show');
+}
+
+function saveValveOverview() {
+    const id = document.getElementById('edit-vo-id').value;
+    const title = document.getElementById('vo-title').value.trim();
+    if(!title) return;
+    const item = {
+        id: id ? parseInt(id) : Date.now(),
+        title: title,
+        desc: document.getElementById('vo-desc').value.trim(),
+        icon: document.getElementById('vo-icon').value || 'fas fa-faucet',
+        tags: document.getElementById('vo-tags').value.trim(),
+        image: document.getElementById('vo-image').value.trim(),
+        order: id ? valvesOverview.find(x => x.id == id).order : (valvesOverview.length + 1)
+    };
+    if(id) { const idx = valvesOverview.findIndex(x => x.id == id); valvesOverview[idx] = item; }
+    else valvesOverview.push(item);
+    saveValvesOverviewConfig(valvesOverview);
+    renderValvesOverview();
+    closeModal('valve-overview-modal');
+}
+
+function deleteValveOverview(id) { if(confirm('Delete card?')) { valvesOverview = valvesOverview.filter(x => x.id != id); saveValvesOverviewConfig(valvesOverview); renderValvesOverview(); } }
+
+function editValveTech(id) {
+    const v = valvesTech.find(x => x.id === id);
+    document.getElementById('edit-vt-id').value = id;
+    document.getElementById('vt-name').value = v.name;
+    document.getElementById('vt-category').value = v.category;
+    document.getElementById('vt-tag').value = v.tag;
+    document.getElementById('vt-desc').value = v.desc;
+    document.getElementById('vt-image').value = v.image || '';
+    document.getElementById('vt-ports').value = v.specs.Ports;
+    document.getElementById('vt-pressure').value = v.specs.Pressure;
+    document.getElementById('vt-actuation').value = v.specs.Actuation;
+    document.getElementById('vt-material').value = v.specs.Material;
+    document.getElementById('valve-tech-modal').classList.add('show');
+}
+
+function saveValveTech() {
+    const id = document.getElementById('edit-vt-id').value;
+    const item = {
+        id: id ? parseInt(id) : Date.now(),
+        name: document.getElementById('vt-name').value,
+        category: document.getElementById('vt-category').value,
+        tag: document.getElementById('vt-tag').value.trim(),
+        desc: document.getElementById('vt-desc').value.trim(),
+        image: document.getElementById('vt-image').value.trim(),
+        specs: {
+            Ports: document.getElementById('vt-ports').value.trim(),
+            Pressure: document.getElementById('vt-pressure').value.trim(),
+            Actuation: document.getElementById('vt-actuation').value.trim(),
+            Material: document.getElementById('vt-material').value.trim()
+        },
+        order: id ? valvesTech.find(x => x.id == id).order : (valvesTech.length > 0 ? Math.max(...valvesTech.map(v => v.order)) + 1 : 1)
+    };
+    if(id) { const idx = valvesTech.findIndex(x => x.id == id); valvesTech[idx] = item; }
+    else valvesTech.push(item);
+    saveValvesTechConfig(valvesTech);
+    renderValvesTech();
+    closeModal('valve-tech-modal');
+}
+
+function deleteValveTech(id) { if(confirm('Delete spec?')) { valvesTech = valvesTech.filter(x => x.id != id); saveValvesTechConfig(valvesTech); renderValvesTech(); } }
+
+// ── HERO & FEATURES ──
+
+function renderFeatures() {
+    const grid = document.getElementById('features-config-grid');
+    grid.innerHTML = features.map(f => `
+        <div class="section-card p-4">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background:${f.color}20; color:${f.color}">
+                    <i class="${f.icon}"></i>
+                </div>
+                <div class="font-bold text-sm">${f.title}</div>
+            </div>
+            <div class="text-xs text-slate-500 mb-4 line-clamp-2">${f.desc}</div>
+            <div class="flex justify-end gap-2">
+                <button class="text-blue-400" onclick="editFeature(${f.id})"><i class="fas fa-pen"></i></button>
+                <button class="text-red-400" onclick="deleteFeature(${f.id})"><i class="fas fa-trash"></i></button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function openFeatureModal() {
+    document.getElementById('edit-feature-id').value = '';
+    document.getElementById('f-title').value = '';
+    document.getElementById('f-desc').value = '';
+    document.getElementById('f-icon').value = 'fas fa-cog';
+    document.getElementById('f-color').value = '#3b82f6';
+    document.getElementById('feature-modal').classList.add('show');
+}
+
+function editFeature(id) {
+    const f = features.find(x => x.id === id);
+    if(!f) return;
+    document.getElementById('edit-feature-id').value = id;
+    document.getElementById('f-title').value = f.title;
+    document.getElementById('f-desc').value = f.desc;
+    document.getElementById('f-icon').value = f.icon;
+    document.getElementById('f-color').value = f.color;
+    document.getElementById('feature-modal').classList.add('show');
+}
+
+function saveFeature() {
+    const id = document.getElementById('edit-feature-id').value;
+    const f = {
+        id: id ? parseInt(id) : Date.now(),
+        title: document.getElementById('f-title').value,
+        desc: document.getElementById('f-desc').value,
+        icon: document.getElementById('f-icon').value,
+        color: document.getElementById('f-color').value
+    };
+    if(id) {
+        const idx = features.findIndex(x => x.id == id);
+        features[idx] = f;
+    } else features.push(f);
+    saveFeaturesConfig(features);
+    renderFeatures();
+    closeModal('feature-modal');
+}
+
+function deleteFeature(id) {
+    features = features.filter(x => x.id != id);
+    saveFeaturesConfig(features);
+    renderFeatures();
+}
+
+// ── PARTNERS ──
+function renderPartners() {
+    const grid = document.getElementById('partners-config-grid');
+    grid.innerHTML = partners.map(p => `
+        <div class="section-card p-2 text-center relative group">
+            <img src="${p.logo}" class="h-8 object-contain mx-auto opacity-50 grayscale" onerror="this.src='https://via.placeholder.com/100x40?text=LOGO'">
+            <div class="text-[10px] mt-1 text-slate-500">${p.name}</div>
+            <div class="absolute inset-0 bg-slate-900/90 flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition">
+                <button class="text-blue-400" onclick="editPartner(${p.id})"><i class="fas fa-pen"></i></button>
+                <button class="text-red-400" onclick="deletePartner(${p.id})"><i class="fas fa-trash"></i></button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function openPartnerModal() {
+    document.getElementById('edit-partner-id').value = '';
+    document.getElementById('p-name').value = '';
+    document.getElementById('p-logo').value = '';
+    document.getElementById('partner-modal').classList.add('show');
+}
+
+function editPartner(id) {
+    const p = partners.find(x => x.id === id);
+    if(!p) return;
+    document.getElementById('edit-partner-id').value = id;
+    document.getElementById('p-name').value = p.name;
+    document.getElementById('p-logo').value = p.logo;
+    document.getElementById('partner-modal').classList.add('show');
+}
+
+function savePartner() {
+    const id = document.getElementById('edit-partner-id').value;
+    const p = {
+        id: id ? parseInt(id) : Date.now(),
+        name: document.getElementById('p-name').value,
+        logo: document.getElementById('p-logo').value
+    };
+    if(id) {
+        const idx = partners.findIndex(x => x.id == id);
+        partners[idx] = p;
+    } else partners.push(p);
+    savePartnersConfig(partners);
+    renderPartners();
+    closeModal('partner-modal');
+}
+
+function deletePartner(id) {
+    partners = partners.filter(x => x.id != id);
+    savePartnersConfig(partners);
+    renderPartners();
+}
+
+// ── ABOUT US ──
+function initAboutFields() {
+    document.getElementById('a-title').value = about.title;
+    document.getElementById('a-desc1').value = about.desc1;
+    document.getElementById('a-desc2').value = about.desc2;
+    document.getElementById('a-image').value = about.image;
+    
+    document.getElementById('a-s1-v').value = about.stats[0].value;
+    document.getElementById('a-s1-l').value = about.stats[0].label;
+    document.getElementById('a-s2-v').value = about.stats[1].value;
+    document.getElementById('a-s2-l').value = about.stats[1].label;
+    document.getElementById('a-s3-v').value = about.stats[2].value;
+    document.getElementById('a-s3-l').value = about.stats[2].label;
+    document.getElementById('a-s4-v').value = about.stats[3].value;
+    document.getElementById('a-s4-l').value = about.stats[3].label;
+}
+
+function saveAbout() {
+    about = {
+        title: document.getElementById('a-title').value,
+        desc1: document.getElementById('a-desc1').value,
+        desc2: document.getElementById('a-desc2').value,
+        image: document.getElementById('a-image').value,
+        stats: [
+            { label: document.getElementById('a-s1-l').value, value: document.getElementById('a-s1-v').value },
+            { label: document.getElementById('a-s2-l').value, value: document.getElementById('a-s2-v').value },
+            { label: document.getElementById('a-s3-l').value, value: document.getElementById('a-s3-v').value },
+            { label: document.getElementById('a-s4-l').value, value: document.getElementById('a-s4-v').value }
+        ]
+    };
+    saveAboutConfig(about);
+    logAction('Updated', 'About Us Section Content');
+}
+
+// ── CONTACT INFO ──
+function initContactFields() {
+    document.getElementById('c-phone').value = contact.phone;
+    document.getElementById('c-email').value = contact.email;
+    document.getElementById('c-map').value = contact.mapLink;
+    document.getElementById('c-address').value = contact.address;
+}
+
+function saveContact() {
+    contact = {
+        phone: document.getElementById('c-phone').value,
+        email: document.getElementById('c-email').value,
+        mapLink: document.getElementById('c-map').value,
+        address: document.getElementById('c-address').value
+    };
+    saveContactConfig(contact);
+    logAction('Updated', 'Contact Information');
+}
+
+// ── UTILS ──
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+function logAction(action,detail){
+    const now=new Date(); const t=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    activityLog.unshift({time:t,user:'Ayush',action,detail});
+    if(activityLog.length>20)activityLog.pop();
+    renderActivity();
+}
+
+// ── PUMPS ──
+function renderPumpsConfig() {
+    const grid = document.getElementById('pumps-config-grid');
+    grid.innerHTML = pumps.sort((a,b) => a.order - b.order).map(p => `
+        <div class="section-card overflow-hidden">
+            ${p.image ? `<div class="h-32 bg-slate-800"><img src="${p.image}" class="w-full h-full object-cover"></div>` : ''}
+            <div class="p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-12 h-12 bg-blue-500/20 text-blue-400 rounded-xl flex items-center justify-center text-xl">
+                        <i class="${p.icon}"></i>
+                    </div>
+                    <div class="flex gap-1">
+                        <button class="btn-sm bg-slate-800" onclick="movePump(${p.id}, -1)"><i class="fas fa-chevron-left"></i></button>
+                        <button class="btn-sm bg-slate-800" onclick="movePump(${p.id}, 1)"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                <h3 class="font-bold text-lg mb-2">${p.title}</h3>
+                <p class="text-xs text-slate-500 mb-6 line-clamp-2">${p.desc}</p>
+                <div class="flex gap-2">
+                    <button class="btn-sm bg-blue-600/20 text-blue-400 flex-1" onclick="editPump(${p.id})"><i class="fas fa-edit mr-2"></i>Edit</button>
+                    <button class="btn-sm bg-red-500/20 text-red-400" onclick="deletePump(${p.id})"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function openPumpModal() {
+    document.getElementById('pump-modal-title').innerText = 'Add Pump Card';
+    document.getElementById('edit-pump-id').value = '';
+    document.getElementById('pm-title').value = '';
+    document.getElementById('pm-desc').value = '';
+    document.getElementById('pm-image').value = '';
+    document.getElementById('pm-icon').value = 'fas fa-water';
+    document.getElementById('pump-modal').classList.add('show');
+}
+
+function editPump(id) {
+    const p = pumps.find(x => x.id === id);
+    if(!p) return;
+    document.getElementById('pump-modal-title').innerText = 'Edit Pump Card';
+    document.getElementById('edit-pump-id').value = id;
+    document.getElementById('pm-title').value = p.title;
+    document.getElementById('pm-desc').value = p.desc;
+    document.getElementById('pm-image').value = p.image || '';
+    document.getElementById('pm-icon').value = p.icon;
+    document.getElementById('pump-modal').classList.add('show');
+}
+
+function savePump() {
+    const id = document.getElementById('edit-pump-id').value;
+    const title = document.getElementById('pm-title').value.trim();
+    if(!title) return;
+    const item = {
+        id: id ? parseInt(id) : Date.now(),
+        title: title,
+        desc: document.getElementById('pm-desc').value.trim(),
+        icon: document.getElementById('pm-icon').value.trim(),
+        image: document.getElementById('pm-image').value.trim(),
+        order: id ? pumps.find(x => x.id == id).order : (pumps.length > 0 ? Math.max(...pumps.map(p => p.order)) + 1 : 1)
+    };
+    if(id) {
+        const idx = pumps.findIndex(x => x.id == id);
+        pumps[idx] = item;
+        logAction('Updated', 'Edited pump card: ' + title);
+    } else {
+        pumps.push(item);
+        logAction('Created', 'Added pump card: ' + title);
+    }
+    savePumpsConfig(pumps);
+    renderPumpsConfig();
+    closeModal('pump-modal');
+}
+
+function deletePump(id) {
+    if(confirm('Delete this pump card?')) {
+        pumps = pumps.filter(x => x.id !== id);
+        savePumpsConfig(pumps);
+        renderPumpsConfig();
+        logAction('Deleted', 'Removed a pump card');
+    }
+}
+
+function movePump(id, dir) {
+    const idx = pumps.findIndex(x => x.id === id);
+    if(idx === -1) return;
+    const newIdx = idx + dir;
+    if(newIdx < 0 || newIdx >= pumps.length) return;
+    const temp = pumps[idx].order;
+    pumps[idx].order = pumps[newIdx].order;
+    pumps[newIdx].order = temp;
+    savePumpsConfig(pumps);
+    renderPumpsConfig();
+}
+
+// ── CRUSHERS ──
+function renderCrushersConfig() {
+    const grid = document.getElementById('crushers-config-grid');
+    grid.innerHTML = crushers.sort((a,b) => a.order - b.order).map(c => `
+        <div class="section-card overflow-hidden">
+            ${c.image ? `<div class="h-32 bg-slate-800"><img src="${c.image}" class="w-full h-full object-cover"></div>` : ''}
+            <div class="p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <span class="px-2 py-1 bg-orange-500/20 text-orange-400 rounded text-[10px] font-bold uppercase">${c.badge}</span>
+                    <div class="flex gap-1">
+                        <button class="btn-sm bg-slate-800" onclick="moveCrusher(${c.id}, -1)"><i class="fas fa-chevron-left"></i></button>
+                        <button class="btn-sm bg-slate-800" onclick="moveCrusher(${c.id}, 1)"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                <h3 class="font-bold text-lg mb-2">${c.title}</h3>
+                <p class="text-xs text-slate-500 mb-4 line-clamp-2">${c.desc}</p>
+                <div class="text-[10px] text-orange-600 font-bold uppercase tracking-widest mb-6">${c.tags}</div>
+                <div class="flex gap-2">
+                    <button class="btn-sm bg-blue-600/20 text-blue-400 flex-1" onclick="editCrusher(${c.id})"><i class="fas fa-edit mr-2"></i>Edit</button>
+                    <button class="btn-sm bg-red-500/20 text-red-400" onclick="deleteCrusher(${c.id})"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function openCrusherModal() {
+    document.getElementById('cr-modal-title').innerText = 'Add Part Card';
+    document.getElementById('edit-crusher-id').value = '';
+    document.getElementById('cr-title').value = '';
+    document.getElementById('cr-desc').value = '';
+    document.getElementById('cr-badge').value = 'Manganese Steel';
+    document.getElementById('cr-tags').value = '';
+    document.getElementById('cr-image').value = '';
+    document.getElementById('crusher-modal').classList.add('show');
+}
+
+function editCrusher(id) {
+    const c = crushers.find(x => x.id === id);
+    if(!c) return;
+    document.getElementById('cr-modal-title').innerText = 'Edit Part Card';
+    document.getElementById('edit-crusher-id').value = id;
+    document.getElementById('cr-title').value = c.title;
+    document.getElementById('cr-desc').value = c.desc;
+    document.getElementById('cr-badge').value = c.badge;
+    document.getElementById('cr-tags').value = c.tags;
+    document.getElementById('cr-image').value = c.image || '';
+    document.getElementById('crusher-modal').classList.add('show');
+}
+
+function saveCrusher() {
+    const id = document.getElementById('edit-crusher-id').value;
+    const title = document.getElementById('cr-title').value.trim();
+    if(!title) return;
+    const item = {
+        id: id ? parseInt(id) : Date.now(),
+        title: title,
+        desc: document.getElementById('cr-desc').value.trim(),
+        badge: document.getElementById('cr-badge').value.trim(),
+        tags: document.getElementById('cr-tags').value.trim(),
+        image: document.getElementById('cr-image').value.trim(),
+        order: id ? crushers.find(x => x.id == id).order : (crushers.length > 0 ? Math.max(...crushers.map(c => c.order)) + 1 : 1)
+    };
+    if(id) {
+        const idx = crushers.findIndex(x => x.id == id);
+        crushers[idx] = item;
+        logAction('Updated', 'Edited crusher part: ' + title);
+    } else {
+        crushers.push(item);
+        logAction('Created', 'Added crusher part: ' + title);
+    }
+    saveCrushersConfig(crushers);
+    renderCrushersConfig();
+    closeModal('crusher-modal');
+}
+
+function deleteCrusher(id) {
+    if(confirm('Delete this crusher part card?')) {
+        crushers = crushers.filter(x => x.id !== id);
+        saveCrushersConfig(crushers);
+        renderCrushersConfig();
+        logAction('Deleted', 'Removed a crusher part card');
+    }
+}
+
+function moveCrusher(id, dir) {
+    const idx = crushers.findIndex(x => x.id === id);
+    if(idx === -1) return;
+    const newIdx = idx + dir;
+    if(newIdx < 0 || newIdx >= crushers.length) return;
+    const temp = crushers[idx].order;
+    crushers[idx].order = crushers[newIdx].order;
+    crushers[newIdx].order = temp;
+    saveCrushersConfig(crushers);
+    renderCrushersConfig();
+}
+
+// ── ELECTRICAL ──
+function renderElectricalConfig() {
+    const grid = document.getElementById('electrical-config-grid');
+    grid.innerHTML = electrical.sort((a,b) => a.order - b.order).map(e => `
+        <div class="section-card overflow-hidden">
+            ${e.image ? `<div class="h-32 bg-slate-800"><img src="${e.image}" class="w-full h-full object-cover"></div>` : ''}
+            <div class="p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-12 h-12 bg-blue-500/20 text-blue-400 rounded-xl flex items-center justify-center text-xl">
+                        <i class="${e.icon}"></i>
+                    </div>
+                    <div class="flex gap-1">
+                        <button class="btn-sm bg-slate-800" onclick="moveElectrical(${e.id}, -1)"><i class="fas fa-chevron-left"></i></button>
+                        <button class="btn-sm bg-slate-800" onclick="moveElectrical(${e.id}, 1)"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                <h3 class="font-bold text-lg mb-2">${e.title}</h3>
+                <p class="text-xs text-slate-500 mb-6 line-clamp-2">${e.desc}</p>
+                <div class="flex gap-2">
+                    <button class="btn-sm bg-blue-600/20 text-blue-400 flex-1" onclick="editElectrical(${e.id})"><i class="fas fa-edit mr-2"></i>Edit</button>
+                    <button class="btn-sm bg-red-500/20 text-red-400" onclick="deleteElectrical(${e.id})"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function openElectricalModal() {
+    document.getElementById('el-modal-title').innerText = 'Add Component';
+    document.getElementById('edit-electrical-id').value = '';
+    document.getElementById('el-title').value = '';
+    document.getElementById('el-desc').value = '';
+    document.getElementById('el-image').value = '';
+    document.getElementById('el-icon').value = 'fas fa-bolt';
+    document.getElementById('electrical-modal').classList.add('show');
+}
+
+function editElectrical(id) {
+    const e = electrical.find(x => x.id === id);
+    if(!e) return;
+    document.getElementById('el-modal-title').innerText = 'Edit Component';
+    document.getElementById('edit-electrical-id').value = id;
+    document.getElementById('el-title').value = e.title;
+    document.getElementById('el-desc').value = e.desc;
+    document.getElementById('el-image').value = e.image || '';
+    document.getElementById('el-icon').value = e.icon;
+    document.getElementById('electrical-modal').classList.add('show');
+}
+
+function saveElectrical() {
+    const id = document.getElementById('edit-electrical-id').value;
+    const title = document.getElementById('el-title').value.trim();
+    if(!title) return;
+    const item = {
+        id: id ? parseInt(id) : Date.now(),
+        title: title,
+        desc: document.getElementById('el-desc').value.trim(),
+        icon: document.getElementById('el-icon').value.trim(),
+        image: document.getElementById('el-image').value.trim(),
+        order: id ? electrical.find(x => x.id == id).order : (electrical.length > 0 ? Math.max(...electrical.map(e => e.order)) + 1 : 1)
+    };
+    if(id) {
+        const idx = electrical.findIndex(x => x.id == id);
+        electrical[idx] = item;
+        logAction('Updated', 'Edited electrical component: ' + title);
+    } else {
+        electrical.push(item);
+        logAction('Created', 'Added electrical component: ' + title);
+    }
+    saveElectricalConfig(electrical);
+    renderElectricalConfig();
+    closeModal('electrical-modal');
+}
+
+function deleteElectrical(id) {
+    if(confirm('Delete this electrical component?')) {
+        electrical = electrical.filter(x => x.id !== id);
+        saveElectricalConfig(electrical);
+        renderElectricalConfig();
+        logAction('Deleted', 'Removed an electrical component');
+    }
+}
+
+function moveElectrical(id, dir) {
+    const idx = electrical.findIndex(x => x.id === id);
+    if(idx === -1) return;
+    const newIdx = idx + dir;
+    if(newIdx < 0 || newIdx >= electrical.length) return;
+    const temp = electrical[idx].order;
+    electrical[idx].order = electrical[newIdx].order;
+    electrical[newIdx].order = temp;
+    saveElectricalConfig(electrical);
+    renderElectricalConfig();
+}
+
+// ── MANIPULATORS ──
+function showManipSubTab(tab) {
+    document.querySelectorAll('.manip-subtab-btn').forEach(b => {
+        b.classList.remove('border-blue-500', 'text-blue-400');
+        b.classList.add('border-transparent', 'text-slate-400');
+    });
+    document.querySelectorAll('.manip-subtab-content').forEach(c => c.classList.add('hidden'));
+
+    document.getElementById('btn-manip-' + tab).classList.add('border-blue-500', 'text-blue-400');
+    document.getElementById('btn-manip-' + tab).classList.remove('border-transparent', 'text-slate-400');
+    document.getElementById('subtab-manip-' + tab).classList.remove('hidden');
+
+    if(tab === 'systems') renderManipulatorSystems();
+    if(tab === 'benefits') renderManipulatorBenefits();
+}
+
+function renderManipulatorSystems() {
+    const list = document.getElementById('manipulator-features-list');
+    list.innerHTML = manipulators.features.sort((a,b) => a.order - b.order).map(f => `
+        <div class="section-card overflow-hidden">
+            <div class="flex items-center">
+                ${f.image ? `<img src="${f.image}" class="w-24 h-24 object-cover">` : ''}
+                <div class="p-4 flex-1 flex justify-between items-center">
+                    <div>
+                        <div class="font-bold">${f.title}</div>
+                        <div class="text-xs text-slate-500 line-clamp-2">${f.desc}</div>
+                    </div>
+                    <div class="flex gap-2 ml-4">
+                        <button class="btn-sm bg-slate-800" onclick="moveManipSystem(${f.id}, -1)"><i class="fas fa-chevron-up"></i></button>
+                        <button class="btn-sm bg-slate-800" onclick="moveManipSystem(${f.id}, 1)"><i class="fas fa-chevron-down"></i></button>
+                        <button class="btn-sm bg-blue-600/20 text-blue-400" onclick="editManipSystem(${f.id})"><i class="fas fa-edit"></i></button>
+                        <button class="btn-sm bg-red-500/20 text-red-400" onclick="deleteManipSystem(${f.id})"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function openManipulatorFeatureModal() {
+    document.getElementById('ms-modal-title').innerText = 'Add Lifting System';
+    document.getElementById('edit-ms-id').value = '';
+    document.getElementById('ms-title').value = '';
+    document.getElementById('ms-desc').value = '';
+    document.getElementById('ms-image').value = '';
+    document.getElementById('manipulator-system-modal').classList.add('show');
+}
+
+function editManipSystem(id) {
+    const f = manipulators.features.find(x => x.id === id);
+    if(!f) return;
+    document.getElementById('ms-modal-title').innerText = 'Edit Lifting System';
+    document.getElementById('edit-ms-id').value = id;
+    document.getElementById('ms-title').value = f.title;
+    document.getElementById('ms-desc').value = f.desc;
+    document.getElementById('ms-image').value = f.image || '';
+    document.getElementById('manipulator-system-modal').classList.add('show');
+}
+
+function saveManipulatorSystem() {
+    const id = document.getElementById('edit-ms-id').value;
+    const title = document.getElementById('ms-title').value.trim();
+    if(!title) return;
+    const item = {
+        id: id ? parseInt(id) : Date.now(),
+        title: title,
+        desc: document.getElementById('ms-desc').value.trim(),
+        image: document.getElementById('ms-image').value.trim(),
+        order: id ? manipulators.features.find(x => x.id == id).order : (manipulators.features.length > 0 ? Math.max(...manipulators.features.map(f => f.order)) + 1 : 1)
+    };
+    if(id) {
+        const idx = manipulators.features.findIndex(x => x.id == id);
+        manipulators.features[idx] = item;
+        logAction('Updated', 'Edited manipulator system: ' + title);
+    } else {
+        manipulators.features.push(item);
+        logAction('Created', 'Added manipulator system: ' + title);
+    }
+    saveManipulatorsConfig(manipulators);
+    renderManipulatorSystems();
+    closeModal('manipulator-system-modal');
+}
+
+function deleteManipSystem(id) {
+    if(confirm('Delete this system?')) {
+        manipulators.features = manipulators.features.filter(x => x.id !== id);
+        saveManipulatorsConfig(manipulators);
+        renderManipulatorSystems();
+        logAction('Deleted', 'Removed a manipulator system');
+    }
+}
+
+function moveManipSystem(id, dir) {
+    const idx = manipulators.features.findIndex(x => x.id === id);
+    if(idx === -1) return;
+    const newIdx = idx + dir;
+    if(newIdx < 0 || newIdx >= manipulators.features.length) return;
+    const temp = manipulators.features[idx].order;
+    manipulators.features[idx].order = manipulators.features[newIdx].order;
+    manipulators.features[newIdx].order = temp;
+    saveManipulatorsConfig(manipulators);
+    renderManipulatorSystems();
+}
+
+function renderManipulatorBenefits() {
+    const grid = document.getElementById('manipulator-benefits-grid');
+    grid.innerHTML = manipulators.benefits.sort((a,b) => a.order - b.order).map(b => `
+        <div class="section-card overflow-hidden">
+            ${b.image ? `<div class="h-32 bg-slate-800"><img src="${b.image}" class="w-full h-full object-cover"></div>` : ''}
+            <div class="p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="font-bold text-lg">${b.title}</div>
+                    <div class="flex gap-1">
+                        <button class="btn-sm bg-slate-800" onclick="moveManipBenefit(${b.id}, -1)"><i class="fas fa-chevron-left"></i></button>
+                        <button class="btn-sm bg-slate-800" onclick="moveManipBenefit(${b.id}, 1)"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-500 mb-6 line-clamp-2">${b.desc}</p>
+                <div class="flex gap-2">
+                    <button class="btn-sm bg-blue-600/20 text-blue-400 flex-1" onclick="editManipBenefit(${b.id})"><i class="fas fa-edit mr-2"></i>Edit</button>
+                    <button class="btn-sm bg-red-500/20 text-red-400" onclick="deleteManipBenefit(${b.id})"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function openManipulatorBenefitModal() {
+    document.getElementById('mb-modal-title').innerText = 'Add Benefit Card';
+    document.getElementById('edit-mb-id').value = '';
+    document.getElementById('mb-title').value = '';
+    document.getElementById('mb-desc').value = '';
+    document.getElementById('mb-image').value = '';
+    document.getElementById('manipulator-benefit-modal').classList.add('show');
+}
+
+function editManipBenefit(id) {
+    const b = manipulators.benefits.find(x => x.id === id);
+    if(!b) return;
+    document.getElementById('mb-modal-title').innerText = 'Edit Benefit Card';
+    document.getElementById('edit-mb-id').value = id;
+    document.getElementById('mb-title').value = b.title;
+    document.getElementById('mb-desc').value = b.desc;
+    document.getElementById('mb-image').value = b.image || '';
+    document.getElementById('manipulator-benefit-modal').classList.add('show');
+}
+
+function saveManipulatorBenefit() {
+    const id = document.getElementById('edit-mb-id').value;
+    const title = document.getElementById('mb-title').value.trim();
+    if(!title) return;
+    const item = {
+        id: id ? parseInt(id) : Date.now(),
+        title: title,
+        desc: document.getElementById('mb-desc').value.trim(),
+        image: document.getElementById('mb-image').value.trim(),
+        order: id ? manipulators.benefits.find(x => x.id == id).order : (manipulators.benefits.length > 0 ? Math.max(...manipulators.benefits.map(b => b.order)) + 1 : 1)
+    };
+    if(id) {
+        const idx = manipulators.benefits.findIndex(x => x.id == id);
+        manipulators.benefits[idx] = item;
+        logAction('Updated', 'Edited manipulator benefit: ' + title);
+    } else {
+        manipulators.benefits.push(item);
+        logAction('Created', 'Added manipulator benefit: ' + title);
+    }
+    saveManipulatorsConfig(manipulators);
+    renderManipulatorBenefits();
+    closeModal('manipulator-benefit-modal');
+}
+
+function deleteManipBenefit(id) {
+    if(confirm('Delete this benefit card?')) {
+        manipulators.benefits = manipulators.benefits.filter(x => x.id !== id);
+        saveManipulatorsConfig(manipulators);
+        renderManipulatorBenefits();
+        logAction('Deleted', 'Removed a manipulator benefit card');
+    }
+}
+
+function moveManipBenefit(id, dir) {
+    const idx = manipulators.benefits.findIndex(x => x.id === id);
+    if(idx === -1) return;
+    const newIdx = idx + dir;
+    if(newIdx < 0 || newIdx >= manipulators.benefits.length) return;
+    const temp = manipulators.benefits[idx].order;
+    manipulators.benefits[idx].order = manipulators.benefits[newIdx].order;
+    manipulators.benefits[newIdx].order = temp;
+    saveManipulatorsConfig(manipulators);
+    renderManipulatorBenefits();
+}
+
+// ── INIT ──
+updateKPI(); renderActivity(); renderUsers(); renderPermissions(); renderSections(); renderStatsConfig(); renderCatalogConfig(); renderRangeConfig(); renderGearboxConfig(); renderMotorOverview(); renderMotorTech(); renderValvesOverview(); renderValvesTech(); renderFeatures(); renderPartners(); initAboutFields(); initContactFields(); renderPumpsConfig(); renderCrushersConfig(); renderElectricalConfig();
+</script>
+<script src="theme.js"></script>
+</body>
+</html>
