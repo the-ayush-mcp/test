@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARG Enterprises & Solutions - Industrial Equipment & Parts</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="theme.css">
+    <script src="scripts/site-config.js"></script>
+    <style>
+        body {
+            font-family: var(--font-body);
+            scroll-behavior: smooth;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-heading);
+        }
+
+        .hero-card {
+            background: var(--primary);
+            position: relative;
+            overflow: hidden;
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            padding: 2rem;
+        }
+
+        [data-theme="dark"] .hero-card {
+            background: #05070A;
+        }
+
+        .hero-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 20% 30%, rgba(37, 99, 235, 0.2) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 70%, rgba(249, 115, 22, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        [data-theme="dark"] .hero-card::before {
+            background: radial-gradient(circle at 20% 30%, rgba(0, 229, 255, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 70%, rgba(112, 0, 255, 0.2) 0%, transparent 50%);
+        }
+
+
+
+        .logo-circle {
+            width: 44px;
+            height: 44px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 2px solid var(--secondary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        [data-theme="dark"] .logo-circle {
+            border-color: var(--primary);
+        }
+
+        .btn-premium {
+            background: var(--accent-gradient);
+            color: var(--text-on-accent);
+            padding: 0.75rem 2rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-family: var(--font-heading);
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-premium:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+            filter: brightness(1.1);
+        }
+
+        .section-title {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 3rem;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: var(--secondary);
+            border-radius: 2px;
+        }
+
+        [data-theme="dark"] .section-title::after {
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .cyber-badge {
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            display: inline-block;
+            color: var(--text-secondary);
+        }
+
+        [data-theme="dark"] .cyber-badge {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(0, 229, 255, 0.05);
+        }
+
+        .valve-image-container {
+            height: 180px;
+            overflow: hidden;
+            border-radius: 1rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .valve-image-container img {
+            width: 100%;
+            height: 100%;
+            object-cover;
+            transition: transform 0.5s ease;
+        }
+
+        .valve-card:hover .valve-image-container img {
+            transform: scale(1.1);
+        }
+
+        .valve-card .category-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(4px);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 99px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .search-icon {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-top: -3rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        @media (max-width: 600px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+                margin-top: -1rem;
+                padding: 0 1rem;
+                gap: 1rem;
+            }
+            
+            .hero-card {
+                padding-top: 6rem;
+                padding-bottom: 4rem;
+            }
+
+            .hero-card h1 {
+                font-size: 3rem;
+            }
+        }
+
+        .stat-card {
+            background: var(--bg-surface);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: var(--shadow-glow);
+            border-color: var(--secondary);
+        }
+
+        [data-theme="dark"] .stat-card:hover {
+            border-color: var(--primary);
+        }
+
+        .stat-value {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 0.5rem;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 2rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 2px solid var(--border);
+            color: var(--text-secondary);
+            background: var(--bg-surface);
+        }
+
+        .tab-btn:hover {
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+
+        [data-theme="dark"] .tab-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            background: var(--secondary);
+            border-color: var(--secondary);
+            color: white;
+            box-shadow: var(--shadow-glow);
+        }
+
+        [data-theme="dark"] .tab-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #000;
+        }
+
+        .category-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: var(--shadow-glow);
+            border-color: var(--secondary);
+        }
+
+        [data-theme="dark"] .category-card:hover {
+            border-color: var(--primary);
+        }
+
+        .glass-search {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: all 0.4s ease;
+        }
+
+        .glass-search:focus-within {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(1.02);
+            box-shadow: 0 0 40px rgba(37, 99, 235, 0.2);
+        }
+
+        [data-theme="dark"] .glass-search:focus-within {
+            box-shadow: 0 0 40px rgba(0, 229, 255, 0.2);
+        }
+
+        .brand-logo {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .brand-logo:hover {
+            transform: translateY(-4px) scale(1.1);
+            border-color: var(--secondary);
+            box-shadow: var(--shadow-glow);
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="glass-header p-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <div class="logo-circle">
+                    <img src="logo.png" alt="ARG Logo">
+                </div>
+                <div class="text-xl md:text-2xl font-bold tracking-tighter">
+                    <span class="text-blue-400">ARG</span> <span class="text-white">ENTERPRISES</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-6">
+                <div class="hidden md:flex space-x-8 text-xs font-semibold tracking-widest">
+                    <a href="#" class="text-blue-100 hover:text-blue-400 transition">HOME</a>
+                    <a href="#valve-list" class="text-blue-100 hover:text-blue-400 transition">VALVES</a>
+                    <a href="#products" class="text-blue-100 hover:text-blue-400 transition">PRODUCTS</a>
+                    <a href="#contact" class="text-blue-100 hover:text-blue-400 transition">CONTACT</a>
+                </div>
+                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark">
+                    <div class="knob" id="theme-knob"></div>
+                </button>
+                <div class="md:hidden text-white cursor-pointer">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+    <!-- Hero Card Header -->
+    <header class="hero-card text-white py-24 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl mx-auto animate-fade-in w-full">
+
+            <h1 id="hero-title" class="text-5xl md:text-7xl font-extrabold mb-6 tracking-tight text-center shimmer-text">
+                Precision Industrial Solutions
+            </h1>
+            <p id="hero-subtitle" class="text-xl md:text-2xl text-blue-100 mb-12 max-w-2xl mx-auto font-light leading-relaxed text-center">
+                Premium quality valves and industrial components engineered for excellence. Explore our catalog of high-performance hardware.
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-4 mb-12">
+                <a id="hero-p-btn" href="#valve-list" class="btn-primary flex items-center gap-2 group">
+                    <span>Explore Catalog</span>
+                    <i class="fas fa-arrow-right group-hover:translate-x-1 transition"></i>
+                </a>
+                <a id="hero-s-btn" href="contact.html" class="px-8 py-4 rounded-xl border border-blue-200 text-blue-100 font-semibold hover:bg-blue-50/10 transition">
+                    Technical Support
+                </a>
+            </div>
+
+            <div class="relative max-w-2xl mx-auto animate-float">
+                <div class="glass-search flex items-center px-6 py-4 rounded-2xl glow-on-hover">
+                    <i class="fas fa-search search-icon mr-4 text-xl"></i>
+                    <input 
+                        id="valveSearch"
+                        type="text" 
+                        oninput="filterValves()"
+                        placeholder="Search for valves (e.g. Solenoid, Gate, Check)..." 
+                        class="bg-transparent border-none outline-none w-full text-lg placeholder-blue-200 placeholder-opacity-50 text-white relative z-10"
+                    >
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Features Section -->
+    <section class="py-16" style="background:var(--section-bg)">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div id="featuresContainer" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Stats -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div id="statsContainer" class="stats-grid">
+            <!-- Dynamically populated from site-config.js -->
+        </div>
+    </div>
+
+    <!-- Valve List Section -->
+    <section id="valve-list" class="py-24" style="background:var(--section-bg)">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-end mb-12">
+                <div>
+                    <h2 class="text-4xl font-bold" style="color:var(--text-primary)">Valve Catalog</h2>
+                    <p style="color:var(--text-muted)" class="mt-2">Comprehensive range of industrial valve solutions</p>
+                </div>
+                <div id="resultsCount" class="text-sm font-medium text-blue-600 bg-blue-50 px-4 py-2 rounded-full hidden">
+                    Showing 0 results
+                </div>
+            </div>
+
+            <!-- Category Tabs -->
+            <div class="flex justify-center gap-4 flex-wrap mb-12">
+                <button onclick="setTab('all')" class="tab-btn active" id="tab-all">All</button>
+                <button onclick="setTab('pneumatic')" class="tab-btn" id="tab-pneumatic">Pneumatic</button>
+                <button onclick="setTab('hydraulic')" class="tab-btn" id="tab-hydraulic">Hydraulic</button>
+            </div>
+
+            <div id="valvesContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <!-- Dynamically populated from site-config.js -->
+            </div>
+            
+            <div id="noResults" class="hidden text-center py-20">
+                <i class="fas fa-search text-slate-200 text-6xl mb-4"></i>
+                <h4 class="text-xl font-semibold text-slate-400">No valves found matching your search.</h4>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="products" class="py-20" style="background:var(--section-alt-bg)">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4" style="color:var(--text-primary)">Our Product Range</h2>
+                <p class="text-xl max-w-3xl mx-auto" style="color:var(--text-secondary)">
+                    Comprehensive selection of industrial equipment and spare parts from leading manufacturers
+                </p>
+            </div>
+
+            <div id="rangeContainer" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Dynamically populated from site-config.js -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Brands Section -->
+    <section id="brands" class="py-20" style="background:var(--bg-body)">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4" style="color:var(--text-primary)">Trusted Brands</h2>
+                <p class="text-xl" style="color:var(--text-secondary)">We partner with leading manufacturers to provide you with the best quality products</p>
+            </div>
+
+            <div id="partnersContainer" class="flex flex-wrap justify-center items-center gap-12">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20" style="background:var(--bg-surface)">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 id="about-title" class="text-3xl md:text-4xl font-bold mb-6" style="color:var(--text-primary)">About ARG Enterprises & Solutions</h2>
+                    <p id="about-desc1" class="text-lg mb-6 leading-relaxed" style="color:var(--text-secondary)">
+                        <!-- Dynamic -->
+                    </p>
+                    <p id="about-desc2" class="text-lg mb-8 leading-relaxed" style="color:var(--text-secondary)">
+                        <!-- Dynamic -->
+                    </p>
+                    <div id="about-stats" class="grid grid-cols-2 gap-6">
+                        <!-- Dynamic -->
+                    </div>
+                </div>
+                <div class="relative">
+                    <img id="about-image" src=""
+                        alt="Company information visual"
+                        class="rounded-xl shadow-xl border-4 border-white/10" onerror="this.src='https://via.placeholder.com/600x400?text=About+Us'">
+                    <div class="absolute -inset-4 bg-blue-100/10 rounded-xl -z-10 blur-xl"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 bg-gray-900 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Get In Touch</h2>
+                <p class="text-xl text-gray-300">Ready to discuss your industrial equipment needs? Contact us today!</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12">
+                <div class="space-y-8">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-blue-100/10 rounded-lg flex items-center justify-center text-blue-400 shrink-0">
+                            <i class="fas fa-map-marker-alt text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold text-white mb-1">Our Location</h4>
+                            <p id="c-address-val" class="text-gray-400">
+                                <!-- Dynamic -->
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-blue-100/10 rounded-lg flex items-center justify-center text-blue-400 shrink-0">
+                            <i class="fas fa-phone-alt text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold text-white mb-1">Phone Number</h4>
+                            <p id="c-phone-val" class="text-gray-400 font-semibold"><!-- Dynamic --></p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-blue-100/10 rounded-lg flex items-center justify-center text-blue-400 shrink-0">
+                            <i class="fas fa-envelope text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-bold text-white mb-1">Email Address</h4>
+                            <p id="c-email-val" class="text-gray-400"><!-- Dynamic --></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <form class="space-y-6">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Name</label>
+                                <input type="text"
+                                    class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-blue-500"
+                                    placeholder="Your Name">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Email</label>
+                                <input type="email"
+                                    class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-blue-500"
+                                    placeholder="your@email.com">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Subject</label>
+                            <input type="text"
+                                class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-blue-500"
+                                placeholder="Inquiry Subject">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Message</label>
+                            <textarea rows="4"
+                                class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-blue-500"
+                                placeholder="Your message..."></textarea>
+                        </div>
+                        <button type="submit"
+                            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-300">
+                            Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">ARG Enterprises & Solutions</h3>
+                    <p class="text-gray-400 leading-relaxed">
+                        Your trusted partner for industrial equipment and spare parts solutions.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4 text-white">Contact Us</h4>
+                    <ul class="space-y-3 text-gray-400 text-sm">
+                        <li class="flex items-start gap-3">
+                            <i class="fas fa-map-marker-alt mt-1 text-blue-500"></i>
+                            <span id="f-address">123 Industrial Area, Sector 4, Gandhinagar, Gujarat 382010</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-phone-alt text-blue-500"></i>
+                            <span id="f-phone">+91 98765 43210</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-envelope text-blue-500"></i>
+                            <span id="f-email">info@argenterprises.com</span>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Products</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Gearbox Spares</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Valves</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Motors</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Pumps</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Connect</h4>
+                    <div class="flex space-x-4">
+                        <a href="#"
+                            class="w-10 h-10 bg-gray-700 rounded-lg flex items-center justify-center hover:bg-blue-600 transition">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#"
+                            class="w-10 h-10 bg-gray-700 rounded-lg flex items-center justify-center hover:bg-blue-400 transition">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#"
+                            class="w-10 h-10 bg-gray-700 rounded-lg flex items-center justify-center hover:bg-blue-700 transition">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>© 2024 ARG Enterprises & Solutions. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script>
+        let currentTab = 'all';
+
+        // Initialize counts on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderStatsBoxes();
+            renderValves();
+            renderRange();
+            renderFeatures();
+            renderPartners();
+            renderAbout();
+            renderContact();
+            updateStatsValues();
+        });
+
+        function renderContact() {
+            const c = loadContactConfig();
+            if(!c) return;
+            
+            // Section
+            document.getElementById('c-address-val').innerText = c.address;
+            document.getElementById('c-phone-val').innerText = c.phone;
+            document.getElementById('c-email-val').innerText = c.email;
+            
+            // Footer
+            document.getElementById('f-address').innerText = c.address;
+            document.getElementById('f-phone').innerText = c.phone;
+            document.getElementById('f-email').innerText = c.email;
+        }
+
+        function renderAbout() {
+            const a = loadAboutConfig();
+            if(!a) return;
+            document.getElementById('about-title').innerText = a.title;
+            document.getElementById('about-desc1').innerText = a.desc1;
+            document.getElementById('about-desc2').innerText = a.desc2;
+            document.getElementById('about-image').src = a.image;
+            
+            const statsContainer = document.getElementById('about-stats');
+            statsContainer.innerHTML = a.stats.map(s => `
+                <div class="text-center p-4 rounded-xl" style="background:var(--bg-surface-hover)">
+                    <div class="text-3xl font-extrabold text-blue-500 mb-2">${s.value}</div>
+                    <div class="text-xs font-bold tracking-widest uppercase opacity-60" style="color:var(--text-secondary)">${s.label}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderFeatures() {
+            const container = document.getElementById('featuresContainer');
+            const fConfig = loadFeaturesConfig();
+            if(!container || !fConfig) return;
+            container.innerHTML = fConfig.map(f => `
+                <div class="p-8 rounded-2xl border transition duration-500" style="background:var(--bg-surface); border-color:var(--border)">
+                    <div class="w-14 h-14 rounded-xl flex items-center justify-center mb-6" style="background:${f.color}20; color:${f.color}">
+                        <i class="${f.icon} text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4" style="color:var(--text-primary)">${f.title}</h3>
+                    <p class="leading-relaxed" style="color:var(--text-secondary)">${f.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderPartners() {
+            const container = document.getElementById('partnersContainer');
+            const pConfig = loadPartnersConfig();
+            if(!container) return;
+            
+            if(!pConfig || pConfig.length === 0) {
+                container.innerHTML = '<p class="text-gray-400">No partners configured.</p>';
+                return;
+            }
+            
+            container.innerHTML = pConfig.map(p => `
+                <div class="brand-logo p-6 rounded-xl flex flex-col items-center justify-center min-w-[160px] gap-2 glow-on-hover">
+                    ${p.logo ? `<img src="${p.logo}" alt="${p.name}" class="h-10 object-contain relative z-10" onerror="this.parentElement.innerHTML='<span class=\'font-bold text-slate-400 relative z-10\'>${p.name}</span>'">` : `<span class="font-bold text-slate-400 relative z-10">${p.name}</span>`}
+                </div>
+            `).join('');
+        }
+
+        function renderRange() {
+            const container = document.getElementById('rangeContainer');
+            const rangeConfig = loadRangeConfig();
+            if(!container || !rangeConfig) return;
+            
+            container.innerHTML = rangeConfig
+                .sort((a,b) => a.order - b.order)
+                .filter(r => r.visible !== false)
+                .map(r => `
+                <a href="${r.link}" class="category-card premium-hover glow-on-hover" style="border-bottom: 4px solid ${r.iconColor}">
+                    <div class="relative z-10">
+                        <div class="w-16 h-16 rounded-lg flex items-center justify-center mb-4" style="background: ${r.iconColor}20">
+                            <i class="${r.icon}" style="color: ${r.iconColor}; font-size: 1.5rem;"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">${r.title}</h3>
+                        <p class="mb-6 text-sm line-clamp-2">${r.desc}</p>
+                        <div class="relative rounded-xl overflow-hidden mb-6 h-40">
+                            <img src="${r.image}" alt="${r.title}" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110" onerror="this.src='https://via.placeholder.com/400x200?text=Category+Hero'">
+                        </div>
+                        <div class="mt-auto p-4 rounded-xl" style="background: ${r.iconColor}10; border: 1px solid ${r.iconColor}20">
+                            <h4 class="font-bold text-xs uppercase tracking-widest mb-2" style="color: ${r.iconColor}">${r.typesLabel || 'Range:'}</h4>
+                            <p class="text-xs opacity-70" style="color: var(--text-secondary)">${r.typesList}</p>
+                        </div>
+                    </div>
+                </a>
+            `).join('');
+        }
+
+        function renderValves() {
+            const container = document.getElementById('valvesContainer');
+            const valvesConfig = loadValvesConfig();
+            
+            container.innerHTML = valvesConfig.sort((a,b) => a.order - b.order).map(v => `
+                <div class="valve-item valve-card rounded-2xl p-6 border premium-hover glow-on-hover" style="background:var(--bg-surface); border-color:var(--border)" data-name="${v.name}" data-category="${v.category}">
+                    <div class="valve-image-container relative z-10">
+                        <img src="${v.image || 'https://via.placeholder.com/400x300?text=Product+Image'}" alt="${v.name}" onerror="this.src='https://via.placeholder.com/400x300?text=Product+Image'" class="w-full h-full object-cover">
+                        <div class="category-badge">${v.category}</div>
+                    </div>
+                    <div class="flex items-center gap-3 mb-4 relative z-10">
+                        <div class="h-10 w-10 bg-blue-600/10 text-blue-600 rounded-lg flex items-center justify-center">
+                            <i class="${v.icon || 'fas fa-cog'} text-lg"></i>
+                        </div>
+                        <h3 class="text-xl font-bold">${v.name}</h3>
+                    </div>
+                    <p class="text-sm mb-6 line-clamp-2 relative z-10" style="color: var(--text-secondary)">${v.description}</p>
+                    <div class="flex justify-between items-center relative z-10">
+                        <span class="text-xs font-bold tracking-widest text-blue-600 uppercase">${v.category}</span>
+                        <a href="industrial-valves.html" class="text-xs font-bold text-slate-400 hover:text-blue-600 transition">VIEW DETAILS →</a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderStatsBoxes() {
+            const container = document.getElementById('statsContainer');
+            const config = loadStatsConfig();
+            
+            container.innerHTML = config.sort((a,b) => a.order - b.order).map(s => `
+                <div class="stat-card ${s.highlighted ? 'border-blue-100 bg-blue-50/50' : ''}" style="border-top: 3px solid ${s.accentColor}">
+                    <div class="flex justify-center mb-2 opacity-50" style="color: ${s.accentColor}">
+                        <i class="${s.icon}"></i>
+                    </div>
+                    <div id="stat-val-${s.id}" class="stat-value ${s.highlighted ? 'text-blue-600' : ''}">${s.value === 'auto' ? '0' : s.value}</div>
+                    <div class="stat-label ${s.highlighted ? 'text-blue-500' : ''}">${s.title}</div>
+                    ${s.description ? `<div class="text-[10px] text-slate-400 mt-1 lowercase opacity-0 hover:opacity-100 transition-opacity">${s.description}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function updateStatsValues() {
+            const items = document.getElementsByClassName('valve-item');
+            const totalValves = items.length;
+            
+            const categories = new Set();
+            for (let item of items) {
+                const category = item.getAttribute('data-category');
+                categories.add(category);
+            }
+            const totalCats = categories.size;
+
+            // Get currently visible count
+            let visibleCount = 0;
+            for (let item of items) {
+                if (item.style.display !== "none") visibleCount++;
+            }
+
+            const config = loadStatsConfig();
+            config.forEach(s => {
+                const el = document.getElementById(`stat-val-${s.id}`);
+                if (!el) return;
+
+                if (s.value === 'auto') {
+                    // Smart mapping based on title keywords
+                    const title = s.title.toLowerCase();
+                    if (title.includes('valve')) el.innerText = totalValves;
+                    else if (title.includes('category')) el.innerText = totalCats;
+                    else if (title.includes('match') || title.includes('search') || title.includes('result')) el.innerText = visibleCount;
+                } else {
+                    el.innerText = s.value;
+                }
+            });
+        }
+
+        function setTab(tab) {
+            currentTab = tab;
+            
+            // Update UI
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            
+            filterValves();
+        }
+
+        // Real-time Valve Filtering
+        function filterValves() {
+            const input = document.getElementById('valveSearch');
+            const filterText = input.value.toLowerCase();
+            const container = document.getElementById('valvesContainer');
+            const items = container.getElementsByClassName('valve-item');
+            const noResults = document.getElementById('noResults');
+            const resultsCount = document.getElementById('resultsCount');
+            const matchingDisplay = document.getElementById('matchingValves');
+            
+            let count = 0;
+
+            for (let i = 0; i < items.length; i++) {
+                const name = items[i].getAttribute('data-name').toLowerCase();
+                const category = items[i].getAttribute('data-category');
+                
+                const matchesSearch = name.includes(filterText);
+                const matchesTab = currentTab === 'all' || category === currentTab;
+
+                if (matchesSearch && matchesTab) {
+                    items[i].style.display = "";
+                    items[i].classList.add('animate-fade-in');
+                    count++;
+                } else {
+                    items[i].style.display = "none";
+                    items[i].classList.remove('animate-fade-in');
+                }
+            }
+
+            // Update Stats and UI
+            updateStatsValues();
+
+            if (count === 0) {
+                noResults.classList.remove('hidden');
+                resultsCount.classList.add('hidden');
+            } else {
+                noResults.classList.add('hidden');
+                if (filterText.length > 0 || currentTab !== 'all') {
+                    resultsCount.innerText = `Showing ${count} result${count !== 1 ? 's' : ''}`;
+                    resultsCount.classList.remove('hidden');
+                } else {
+                    resultsCount.classList.add('hidden');
+                }
+            }
+        }
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // ── PREMIUM INTERACTION HANDLERS ──
+        document.addEventListener('mousemove', (e) => {
+            const glowElements = document.querySelectorAll('.glow-on-hover');
+            glowElements.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                el.style.setProperty('--x', `${x}px`);
+                el.style.setProperty('--y', `${y}px`);
+            });
+        });
+    </script>
+    <script src="theme.js"></script>
+</body>
+
+</html>

@@ -2,49 +2,260 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Valve Types</title>
-    <link rel="stylesheet" href="styles.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technical Catalog - ARG ENTERPRISES</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="theme.css">
+    <style>
+        .hero-mini {
+            background: var(--primary);
+            padding: 8rem 2rem 4rem 2rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .hero-mini::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 20% 30%, rgba(37, 99, 235, 0.2) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 70%, rgba(249, 115, 22, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        [data-theme="dark"] .hero-mini::before {
+            background: radial-gradient(circle at 20% 30%, rgba(0, 229, 255, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 70%, rgba(112, 0, 255, 0.2) 0%, transparent 50%);
+        }
+
+        .valve-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        #detailPanel {
+            display: none;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 2rem;
+            padding: 3rem;
+            margin-top: 3rem;
+            box-shadow: var(--shadow);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        #detailPanel.open {
+            display: block;
+        }
+
+        .badge {
+            padding: 0.4rem 1rem;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-pneumatic { background: rgba(37, 99, 235, 0.1); color: #3b82f6; }
+        .badge-hydraulic { background: rgba(168, 85, 247, 0.1); color: #a855f7; }
+
+        .type-badge {
+            background: var(--bg-surface-hover);
+            color: var(--text-secondary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+            display: inline-block;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: #0f172a;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 1000;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
 </head>
 <body>
-    <header>
-        <h1>Valve Types Overview</h1>
-        <nav>
-            <ul>
-                <li><a href="#pneumatic-valves">Pneumatic Valves</a></li>
-                <li><a href="#hydraulic-valves">Hydraulic Valves</a></li>
-            </ul>
-        </nav>
+    <header class="glass-header p-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-4">
+            <div class="flex items-center gap-3">
+                <div class="logo-circle">
+                    <img src="logo.png" alt="ARG Logo">
+                </div>
+                <div class="text-lg font-bold tracking-tighter">
+                    <span class="text-blue-400">ARG</span> ENTERPRISES
+                </div>
+            </div>
+            <div class="flex items-center gap-6">
+                <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()">
+                    <div class="knob" id="theme-knob"></div>
+                </button>
+                <a href="industrial-valves.html" class="text-blue-400 hover:text-white transition text-xs font-bold tracking-widest uppercase">
+                    <i class="fas fa-arrow-left mr-2"></i> BACK TO CATALOG
+                </a>
+            </div>
+        </div>
     </header>
-    <main>
-        <section id="pneumatic-valves">
-            <h2>Pneumatic Valves</h2>
-            <ul class="valve-list">
-                <li data-type="Directional control valve">Directional control valves</li>
-                <li data-type="Solenoid valve">Solenoid valves</li>
-                <li data-type="Manual/Mechanical valve">Manual/Mechanical valves</li>
-                <li data-type="Flow control valve">Flow control valves</li>
-                <li data-type="Pressure control valve">Pressure control valves</li>
-                <li data-type="Check valve">Check valves</li>
-                <li data-type="Quick exhaust valve">Quick exhaust valves</li>
-            </ul>
+
+    <main class="max-w-7xl mx-auto px-4 py-24">
+        <section class="hero-mini rounded-[2.5rem] mb-12">
+            <h1 class="text-5xl font-extrabold mb-4">Technical Catalog</h1>
+            <p class="text-xl opacity-80 max-w-2xl mx-auto">Detailed engineering specifications and performance data for our precision valve range.</p>
         </section>
-        <section id="hydraulic-valves">
-            <h2>Hydraulic Valves</h2>
-            <ul class="valve-list">
-                <li data-type="Directional control valve">Directional control valves</li>
-                <li data-type="Pressure control valve">Pressure control valves</li>
-                <li data-type="Flow control valve">Flow control valves</li>
-                <li data-type="Check valve">Check valves</li>
-                <li data-type="Proportional valve">Proportional valves</li>
-                <li data-type="Cartridge valve">Cartridge valves</li>
-            </ul>
-        </section>
+
+        <div class="valve-grid" id="valveGrid">
+            <!-- Dynamically populated -->
+        </div>
+
+        <!-- Detail Panel -->
+        <div id="detailPanel" class="glow-on-hover">
+            <div class="flex flex-col md:flex-row gap-12">
+                <div class="md:w-1/3">
+                    <div id="detailIcon" class="h-64 w-full bg-slate-100 dark:bg-slate-800 rounded-2xl flex items-center justify-center text-5xl text-slate-400 overflow-hidden border border-slate-200 dark:border-slate-700">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                </div>
+                <div class="md:w-2/3">
+                    <div class="flex items-center gap-3 mb-6">
+                        <span id="detailBadge" class="badge"></span>
+                        <span id="detailType" class="opacity-60 font-bold text-xs uppercase tracking-widest" style="color:var(--text-secondary)"></span>
+                    </div>
+                    <h2 id="detailName" class="text-4xl font-bold mb-6" style="color:var(--text-primary)"></h2>
+                    <p id="detailDesc" class="text-lg mb-10 leading-relaxed" style="color:var(--text-secondary)"></p>
+                    
+                    <div class="mb-10">
+                        <h4 class="text-sm font-bold uppercase tracking-widest mb-6 opacity-40">Engineering Specifications</h4>
+                        <div id="specsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+
+                    <button id="aiPromptBtn" class="w-full md:w-auto bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 px-10 rounded-2xl transition-all hover:scale-105 shadow-xl flex items-center justify-center gap-3">
+                        <i class="fas fa-robot"></i>
+                        <span>Ask AI about this solution</span>
+                    </button>
+                </div>
+            </div>
+            <button onclick="closeDetail()" class="mt-12 text-slate-400 hover:text-blue-500 font-bold transition flex items-center gap-2 text-sm uppercase tracking-widest">
+                <i class="fas fa-times"></i> CLOSE SPECIFICATIONS
+            </button>
+        </div>
     </main>
-    <footer>
-        &copy; 2025 Valve Reference Portal
+
+    <footer class="py-12 text-center" style="color:var(--text-muted); border-top: 1px solid var(--border)">
+        <p class="text-sm tracking-widest uppercase">&copy; 2025 ARG ENTERPRISES. Technical Excellence.</p>
     </footer>
-    <!-- Tooltip -->
+
     <div id="tooltip" class="tooltip"></div>
-    <script src="script.js"></script>
+
+    <script src="scripts/site-config.js"></script>
+    <script>
+        const valvesData = loadValvesTechConfig();
+        let currentActiveId = null;
+
+        function renderGrid() {
+            const grid = document.getElementById('valveGrid');
+            grid.innerHTML = valvesData.sort((a,b) => a.order - b.order).map(valve => `
+                <div onclick="showDetail(${valve.id})" class="card-premium glow-on-hover premium-hover !p-0 overflow-hidden cursor-pointer" id="card-${valve.id}">
+                    ${valve.image ? `<div class="h-44 overflow-hidden relative z-10"><img src="${valve.image}" class="w-full h-full object-cover"></div>` : ''}
+                    <div class="p-6 relative z-10">
+                        <span class="badge badge-${valve.category.toLowerCase()}">${valve.category}</span>
+                        <h3 class="text-xl font-bold mt-4" style="color:var(--text-primary)">${valve.name}</h3>
+                        <div class="type-badge">${valve.tag}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showDetail(id) {
+            const valve = valvesData.find(v => v.id === id);
+            const panel = document.getElementById('detailPanel');
+            const cards = document.querySelectorAll('.card-premium');
+            const iconBox = document.getElementById('detailIcon');
+            
+            if (currentActiveId === id) {
+                closeDetail();
+                return;
+            }
+
+            currentActiveId = id;
+            
+            if(valve.image) {
+                iconBox.innerHTML = `<img src="${valve.image}" class="w-full h-full object-cover">`;
+                iconBox.classList.remove('bg-slate-100');
+            } else {
+                iconBox.innerHTML = `<i class="fas fa-microchip"></i>`;
+                iconBox.classList.add('bg-slate-100');
+            }
+
+            document.getElementById('detailName').innerText = valve.name;
+            document.getElementById('detailBadge').innerText = valve.category;
+            document.getElementById('detailBadge').className = `badge badge-${valve.category.toLowerCase()}`;
+            document.getElementById('detailDesc').innerText = valve.desc;
+            document.getElementById('detailType').innerText = valve.category + ' Series';
+            
+            const specsGrid = document.getElementById('specsGrid');
+            specsGrid.innerHTML = Object.entries(valve.specs).map(([key, value]) => `
+                <div class="p-4 rounded-xl" style="background:var(--bg-surface-hover); border: 1px solid var(--border)">
+                    <span class="block text-[10px] font-bold text-blue-500 uppercase tracking-widest mb-1">${key}</span>
+                    <span class="font-bold" style="color:var(--text-primary)">${value}</span>
+                </div>
+            `).join('');
+            
+            const promptBtn = document.getElementById('aiPromptBtn');
+            promptBtn.onclick = () => {
+                const prompt = `Tell me more about ${valve.name} in ${valve.category} systems`;
+                alert(`Prompting AI: "${prompt}"`);
+            };
+            
+            panel.classList.add('open');
+            cards.forEach(c => c.classList.remove('active'));
+            document.getElementById(`card-${id}`).classList.add('active');
+            
+            setTimeout(() => {
+                panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        }
+
+        function closeDetail() {
+            document.getElementById('detailPanel').classList.remove('open');
+            document.querySelectorAll('.card-premium').forEach(c => c.classList.remove('active'));
+            currentActiveId = null;
+        }
+
+        document.addEventListener('DOMContentLoaded', renderGrid);
+
+        // Mouse tracking for glow effect
+        document.addEventListener('mousemove', (e) => {
+            const glowElements = document.querySelectorAll('.glow-on-hover');
+            glowElements.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                el.style.setProperty('--x', `${x}px`);
+                el.style.setProperty('--y', `${y}px`);
+            });
+        });
+    </script>
+    <script src="theme.js"></script>
 </body>
 </html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Industrial Motors - ARG ENTERPRISES</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+    <header class="glass-header p-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-4">
+            <div class="flex items-center gap-3">
+                <div class="logo-circle">
+                    <img src="logo.png" alt="ARG Logo">
+                </div>
+                <div class="text-lg font-bold tracking-tighter">
+                    <span class="text-blue-400">ARG</span> ENTERPRISES
+                </div>
+            </div>
+            <div class="flex items-center gap-6">
+                <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()">
+                    <div class="knob" id="theme-knob"></div>
+                </button>
+                <a href="index.html" class="text-blue-400 hover:text-white transition text-xs font-bold tracking-widest uppercase">
+                    <i class="fas fa-arrow-left mr-2"></i> BACK TO HOME
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero-industrial">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="badge-cyber">Powering Industry</div>
+            <h1 class="text-5xl md:text-6xl font-extrabold mb-6">Industrial Motors</h1>
+            <p class="text-xl leading-relaxed mb-12 opacity-80">
+                High-efficiency electric motors and drive systems engineered for maximum performance and reliability in any industrial environment.
+            </p>
+            <div class="relative max-w-2xl mx-auto">
+                <img src="industrial_motors_hero.png" alt="Industrial Motor" class="rounded-3xl shadow-2xl border-4 border-white/10 animate-float">
+                <div class="absolute -inset-4 bg-blue-500/10 rounded-3xl -z-10 blur-2xl"></div>
+            </div>
+        </div>
+    </section>
+
+    <main class="max-w-7xl mx-auto px-4 py-24">
+        <div class="text-center mb-20">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4" style="color:var(--text-primary)">Advanced Drive Solutions</h2>
+            <p style="color:var(--text-secondary)" class="max-w-2xl mx-auto text-lg">Our motors meet the highest energy efficiency standards (IE3/IE4) to reduce operating costs and environmental impact.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8" id="motor-grid">
+            <!-- Dynamic Content -->
+        </div>
+
+        <div class="mt-24 p-12 rounded-[2.5rem] text-center relative overflow-hidden" style="background:var(--bg-surface); border: 1px solid var(--border)">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl -mr-32 -mt-32"></div>
+            <div class="relative z-10">
+                <h2 class="text-4xl font-bold mb-6" style="color:var(--text-primary)">Upgrade Your Efficiency</h2>
+                <p style="color:var(--text-secondary)" class="mb-10 max-w-xl mx-auto text-lg">Talk to our experts about motor sizing and efficiency audits for your facility.</p>
+                <a href="mailto:info@arg.com" class="inline-flex items-center gap-3 bg-blue-600 hover:bg-blue-500 text-white font-bold py-5 px-12 rounded-2xl transition-all hover:scale-105 shadow-xl hover:shadow-blue-500/20">
+                    <i class="fas fa-bolt"></i>
+                    GET A MOTOR QUOTE
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="py-12 text-center" style="color:var(--text-muted); border-top: 1px solid var(--border)">
+        <p class="text-sm tracking-widest uppercase">&copy; 2025 ARG ENTERPRISES. Powering the Future.</p>
+    </footer>
+
+    <script src="scripts/site-config.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const motors = loadMotorsConfig();
+            const grid = document.getElementById('motor-grid');
+            
+            grid.innerHTML = motors.sort((a,b) => a.order - b.order).map(m => `
+                <div class="card-premium glow-on-hover premium-hover overflow-hidden !p-0">
+                    ${m.image ? `<div class="h-56 overflow-hidden relative"><img src="${m.image}" class="w-full h-full object-cover transition-transform duration-700 hover:scale-110 relative z-10"></div>` : ''}
+                    <div class="p-8 relative z-10">
+                        <div class="w-14 h-14 bg-blue-600/10 text-blue-600 rounded-xl flex items-center justify-center mb-6 text-2xl" style="border: 1px solid rgba(37, 99, 235, 0.2)">
+                            <i class="${m.icon || 'fas fa-bolt'}"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-4" style="color:var(--text-primary)">${m.title}</h3>
+                        <p class="text-sm mb-6 leading-relaxed" style="color:var(--text-secondary)">${m.desc}</p>
+                        <div class="badge-cyber !mb-0 text-[10px]">${m.tags || 'Industrial'}</div>
+                    </div>
+                </div>
+            `).join('');
+        });
+
+        // Mouse tracking for glow effect
+        document.addEventListener('mousemove', (e) => {
+            const glowElements = document.querySelectorAll('.glow-on-hover');
+            glowElements.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                el.style.setProperty('--x', `${x}px`);
+                el.style.setProperty('--y', `${y}px`);
+            });
+        });
+    </script>
+    <script src="theme.js"></script>
+</body>
+</html>

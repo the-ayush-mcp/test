@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Motor Technical Specifications - ARG ENTERPRISES</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="theme.css">
+    <style>
+        :root {
+            --primary-blue: #0b2144;
+            --accent-blue: #3b82f6;
+        }
+        body { background: var(--bg-body); color: var(--text-primary); font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        
+        .glass-header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            padding: 1rem;
+        }
+
+        .logo-circle {
+            width: 45px; height: 45px;
+            background: white; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; border: 2px solid var(--accent-blue);
+        }
+
+        .spec-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 0.5rem;
+        }
+
+        .spec-row {
+            background: white;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .spec-row:hover {
+            transform: scale(1.01);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .spec-cell {
+            padding: 1.25rem;
+            border-top: 1px solid #f1f5f9;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .spec-cell:first-child { border-left: 1px solid #f1f5f9; border-radius: 0.5rem 0 0 0.5rem; }
+        .spec-cell:last-child { border-right: 1px solid #f1f5f9; border-radius: 0 0.5rem 0.5rem 0; }
+    </style>
+</head>
+<body>
+    <header class="glass-header">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="logo-circle">
+                    <img src="logo.png" alt="ARG Logo" class="w-full h-full object-cover">
+                </div>
+                <div class="text-lg font-bold tracking-tighter text-white">
+                    <span class="text-blue-400">ARG</span> ENTERPRISES
+                </div>
+            </div>
+            <a href="industrial-motors.html" class="text-blue-400 hover:text-white transition text-xs font-bold tracking-widest uppercase">
+                <i class="fas fa-arrow-left mr-2"></i> BACK TO MOTORS
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 pt-32 pb-20">
+        <div class="mb-12">
+            <h1 class="text-4xl font-extrabold text-slate-900 mb-4">Motor Technical Data</h1>
+            <p class="text-slate-500">Comprehensive specifications for our industrial drive range (IE3/IE4 Compliant).</p>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="spec-table">
+                <thead>
+                    <tr class="text-left text-xs font-bold text-slate-400 uppercase tracking-widest">
+                        <th class="p-4">Model Range</th>
+                        <th class="p-4">Power (kW)</th>
+                        <th class="p-4">Speed (RPM)</th>
+                        <th class="p-4">Frame Size</th>
+                        <th class="p-4">Efficiency</th>
+                        <th class="p-4">Applications</th>
+                    </tr>
+                </thead>
+                <tbody id="motor-tech-body">
+                    <!-- Dynamic Content -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-12 p-8 bg-blue-50 rounded-3xl flex items-center justify-between">
+            <div>
+                <h3 class="text-xl font-bold text-blue-900 mb-2">Need a Full Data Sheet?</h3>
+                <p class="text-blue-700">Get 2D/3D CAD models and detailed performance curves.</p>
+            </div>
+            <button class="bg-blue-600 text-white font-bold py-3 px-8 rounded-full hover:bg-blue-700 transition">
+                DOWNLOAD ALL SPECS (PDF)
+            </button>
+        </div>
+    </main>
+
+    <footer class="text-center py-10 text-slate-400 text-sm">
+        &copy; 2025 ARG ENTERPRISES Technical Division
+    </footer>
+    <script src="scripts/site-config.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const motors = loadMotorsTechConfig();
+            const body = document.getElementById('motor-tech-body');
+            body.innerHTML = motors.sort((a,b) => a.order - b.order).map(m => `
+                <tr class="spec-row">
+                    <td class="spec-cell font-bold">${m.model}</td>
+                    <td class="spec-cell">${m.power}</td>
+                    <td class="spec-cell">${m.speed}</td>
+                    <td class="spec-cell">${m.frame}</td>
+                    <td class="spec-cell font-bold ${m.efficiency.includes('IE4') ? 'text-blue-600' : m.efficiency.includes('IE3') ? 'text-green-600' : 'text-slate-600'}">${m.efficiency}</td>
+                    <td class="spec-cell text-sm">${m.apps}</td>
+                </tr>
+            `).join('');
+        });
+    </script>
+    <script src="theme.js"></script>
+</body>
+</html>
